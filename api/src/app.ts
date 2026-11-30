@@ -51,6 +51,9 @@ if (process.env.NODE_ENV === 'development') {
   app.use('/api/v1/test-env', (await import('./misc/routers/test-env.ts')).default)
 }
 
+// an unknown api path is a 404, not the UI (a client left on a removed route must see it fail)
+app.use('/api', (req, res) => { res.status(404).send('unknown api endpoint') })
+
 const cspDirectives = { ...defaultNonceCSPDirectives }
 // necessary to use vjsf without pre-compilation
 cspDirectives['script-src'] = "'unsafe-eval' " + defaultNonceCSPDirectives['script-src']

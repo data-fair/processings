@@ -11,9 +11,8 @@ test.describe('health', () => {
   })
 
   test('the former ping path is gone', async () => {
-    // unknown api paths still fall through to the UI here (no /api 404 handler)
-    const res = await anonymousAx.get('/api/v1/_ping', { validateStatus: () => true })
-    assert.notEqual(res.data, 'ok')
+    // a 404, not the UI: a monitor left on the former path must turn red
+    await assert.rejects(anonymousAx.get('/api/v1/_ping'), (err: any) => err.status === 404)
   })
 
   test('admin status lists the own dependencies of the service', async () => {
