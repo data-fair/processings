@@ -1,11 +1,12 @@
 import { resolve } from 'node:path'
 import express from 'express'
-import { session, errorHandler, createSiteMiddleware, createSpaMiddleware, defaultNonceCSPDirectives } from '@data-fair/lib-express/index.js'
+import { session, errorHandler, createSiteMiddleware, createSpaMiddleware, defaultNonceCSPDirectives, createPingHandler } from '@data-fair/lib-express/index.js'
 import identitiesRouter from './misc/routers/identities.ts'
 import limitsRouter from './limits/router.ts'
 import processingsRouter from './processings/router.ts'
 import runsRouter from './runs/router.ts'
 import adminRouter from './admin/router.ts'
+import { ownChecks } from './admin/health.ts'
 import apiDocs from '../contract/api-docs.ts'
 import { readAgentSkill } from '../contract/skills.ts'
 import config, { uiConfig } from '#config'
@@ -23,9 +24,7 @@ app.set('json spaces', 2)
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
-app.get('/api/v1/_ping', (req, res) => {
-  res.send('ok')
-})
+app.get('/api/ping', createPingHandler(ownChecks))
 
 // public, read by data-fair (private url, no forwarded headers) to merge it into its platform document
 app.get('/api/v1/api-docs.json', (req, res) => {
