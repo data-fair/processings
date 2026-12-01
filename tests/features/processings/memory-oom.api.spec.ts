@@ -62,7 +62,7 @@ test.describe('memory pressure diagnostics', () => {
   test('task that exhausts V8 heap produces oom-heap diagnostic', async () => {
     test.setTimeout(120_000)
 
-    const superadmin = await axiosAuth('test_superadmin@test.com')
+    const superadmin = await axiosAuth('test_processings_superadmin@test.com')
 
     // Capture the baseline counter so we can assert it increments.
     let baselineExits = 0
@@ -87,7 +87,7 @@ test.describe('memory pressure diagnostics', () => {
     const processing = (await superadmin.post('/api/v1/processings', {
       title: 'OOM leak test',
       plugin: plugin.pluginId,
-      owner: { type: 'user', id: 'test_superadmin', name: 'Test Super Admin' },
+      owner: { type: 'user', id: 'test_processings_superadmin', name: 'Test Super Admin' },
       active: true,
       config: {}
     })).data
@@ -99,12 +99,12 @@ test.describe('memory pressure diagnostics', () => {
     const finalRun = await waitForRunStatus(triggered._id, 'error', 90_000)
     expect(finalRun.status).toBe('error')
 
-    // The run log carries the French user-facing OOM message. The English
-    // diagnostic ("heap OOM", "exit code 134") goes to the worker's stdout
-    // (ops), not the run log. Match on the French wording emitted by
-    // oomHeapUser() in worker/src/utils/exit-code.ts.
+    // The run log carries the user-facing OOM message. The ops diagnostic
+    // ("heap OOM", "exit code 134") goes to the worker's stdout, not the run
+    // log. Match on the wording emitted by oomHeapUser() in
+    // worker/src/utils/exit-code.ts.
     const allMsgs = (finalRun.log ?? []).map((l: any) => l.msg).join('\n')
-    expect(allMsgs).toMatch(/limite de mémoire|tas JavaScript/i)
+    expect(allMsgs).toMatch(/memory limit|JavaScript heap/i)
 
     // Prometheus counter incremented (best-effort; skip if endpoint unreachable
     // at baseline time).
@@ -118,7 +118,7 @@ test.describe('memory pressure diagnostics', () => {
   test('CPU-saturated task still reports RSS via external sampler', async () => {
     test.setTimeout(120_000)
 
-    const superadmin = await axiosAuth('test_superadmin@test.com')
+    const superadmin = await axiosAuth('test_processings_superadmin@test.com')
 
     // Snapshot the metrics for all 4 slots before triggering. We need a
     // "moved" assertion that's robust whichever slot picks up the run.
@@ -134,7 +134,7 @@ test.describe('memory pressure diagnostics', () => {
     const processing = (await superadmin.post('/api/v1/processings', {
       title: 'CPU leak test',
       plugin: plugin.pluginId,
-      owner: { type: 'user', id: 'test_superadmin', name: 'Test Super Admin' },
+      owner: { type: 'user', id: 'test_processings_superadmin', name: 'Test Super Admin' },
       active: true,
       config: {}
     })).data

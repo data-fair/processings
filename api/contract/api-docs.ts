@@ -21,18 +21,48 @@ import { vocabulary, acceptedScopes, scopedOperations, type ScopedOperationId } 
 import { processingPatchFields } from '../src/processings/patch-fields.ts'
 import { root, operations as agentOperations } from './x-agent.ts'
 
-// the resolved schemas as OpenAPI components: no $id, no build annotations, no vjsf layout
+// the resolved schemas as OpenAPI components: no $id, no build annotations, no vjsf layout at the root.
+// The resolved schemas hold no $ref: their nested $defs are dead copies (in the tool input schemas too).
+// The tools get them without the other json-layout annotations, translated (openapi-mcp's localizeSchema).
 const stripExports = (value: any): any => {
   if (Array.isArray(value)) return value.map(stripExports)
   if (value && typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'x-exports').map(([k, v]) => [k, stripExports(v)]))
+    return hoistSharedProperties(Object.fromEntries(Object.entries(value).filter(([k]) => k !== 'x-exports' && k !== '$defs').map(([k, v]) => [k, stripExports(v)])))
   }
   return value
 }
 const component = (schema: Record<string, any>) => {
-  const { $id, $defs, layout, ...rest } = stripExports(schema)
+  const { $id, layout, ...rest } = stripExports(schema)
   return rest
 }
+
+/**
+ * A property that every branch of a oneOf declares identically moves up to the parent, written once
+ * (the scheduling variants share their minute and time zone). Validation is the same, as long as no
+ * branch closes its properties.
+ */
+function hoistSharedProperties (schema: Record<string, any>) {
+  const branches: Record<string, any>[] | undefined = schema.oneOf
+  if (!Array.isArray(branches) || branches.length < 2 || !branches.every(b => b.properties && !('additionalProperties' in b) && !('patternProperties' in b))) return schema
+  const shared = Object.keys(branches[0].properties).filter(key => !schema.properties?.[key] &&
+    branches.every(b => key in b.properties && JSON.stringify(b.properties[key]) === JSON.stringify(branches[0].properties[key])))
+  if (!shared.length) return schema
+  return {
+    ...schema,
+    properties: { ...schema.properties, ...Object.fromEntries(shared.map(key => [key, branches[0].properties[key]])) },
+    oneOf: branches.map(b => ({ ...b, properties: Object.fromEntries(Object.entries(b.properties).filter(([key]) => !shared.includes(key))) }))
+  }
+}
+
+/**
+ * A PATCH body changes the parts it names: a default would be sent in place of a part left out, and
+ * a readOnly part (the owner, which its own route checks) would not be sent at all.
+ */
+const patchProperties = (properties: Record<string, any>) =>
+  Object.fromEntries(Object.entries(properties).map(([k, { default: _, readOnly: __, ...s }]) => [k, s]))
+/** the plugin and the owner are readOnly once the processing exists, a POST sends them */
+const requestProperties = (properties: Record<string, any>) =>
+  Object.fromEntries(Object.entries(properties).map(([k, { readOnly: _, ...s }]) => [k, s]))
 
 const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` })
 
@@ -59,8 +89,14 @@ const queryDescriptions: Record<string, string> = {
   owner: 'Owners, comma separated, as type:id or type:id:department (e.g. organization:myorg).',
   processing: 'Id of the processing whose runs are listed.'
 }
+// the request schemas validate the raw query strings; a client sends these as numbers
+const integerParams: Record<string, Record<string, any>> = {
+  size: { type: 'integer', minimum: 0 },
+  page: { type: 'integer', minimum: 1 },
+  skip: { type: 'integer', minimum: 0 }
+}
 const queryParams = (schema: { properties: Record<string, any> }) => Object.entries(schema.properties).map(([name, s]) => ({
-  in: 'query', name, required: false, description: queryDescriptions[name], schema: s
+  in: 'query', name, required: false, description: queryDescriptions[name], schema: integerParams[name] ?? s
 }))
 
 const editableProperties = (fields: readonly string[]) => Object.fromEntries(fields.map(f => [f, processingComponent.properties[f]]))
@@ -86,7 +122,7 @@ const operations: Record<ScopedOperationId, Operation> = {
     tags: ['processings'],
     requestBody: {
       required: true,
-      content: { 'application/json': { schema: { type: 'object', required: ['title', 'plugin'], properties: editableProperties(['title', 'plugin', 'owner', ...processingPatchFields.write]) } } }
+      content: { 'application/json': { schema: { type: 'object', required: ['title', 'plugin'], properties: requestProperties(editableProperties(['title', 'plugin', 'owner', ...processingPatchFields.write])) } } }
     },
     responses: { 200: json('The created processing.', ref('processing')) }
   },
@@ -104,7 +140,7 @@ const operations: Record<ScopedOperationId, Operation> = {
     parameters: [idParam('Id of the processing.')],
     requestBody: {
       required: true,
-      content: { 'application/json': { schema: { type: 'object', properties: editableProperties([...processingPatchFields.write, ...processingPatchFields.admin]) } } }
+      content: { 'application/json': { schema: { type: 'object', properties: patchProperties(editableProperties([...processingPatchFields.write, ...processingPatchFields.admin])) } } }
     },
     responses: { 200: json('The updated processing.', ref('processing')) }
   },
@@ -209,9 +245,9 @@ const operations: Record<ScopedOperationId, Operation> = {
 }
 
 const tagTitles = {
-  processings: { fr: 'Traitements', en: 'Processings' },
-  runs: { fr: 'Exécutions', en: 'Runs' },
-  limits: { fr: 'Limites', en: 'Limits' }
+  processings: { en: 'Processings', fr: 'Traitements' },
+  runs: { en: 'Runs', fr: 'Exécutions' },
+  limits: { en: 'Limits', fr: 'Limites' }
 }
 
 export default (locale: ScopeLocale = 'fr') => {
@@ -230,7 +266,7 @@ export default (locale: ScopeLocale = 'fr') => {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'API Processings',
+      title: 'Processings API',
       description: 'Periodic processings: plugins that ingest, transform and publish datasets, their configs and their runs.',
       version: '1.0.0'
     },

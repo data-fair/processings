@@ -1,12 +1,17 @@
 {
   "name": "@data-fair/processings",
-  "version": "6.3.1",
+  "version": "6.4.0",
   "description": "",
   "type": "module",
   "scripts": {
     "build-types": "df-build-types ./",
     "check-types": "tsc && npm -w ui run check-types",
-    "dev-zellij": "df-dev zellij",
+    "dev": "bash dev/run.sh",
+    "dev-deps": "bash dev/deps.sh",
+    "dev-setup": "bash dev/setup.sh",
+    "dev:api": "cd api && FORCE_COLOR=1 NODE_ENV=development DEBUG=upgrade exec ../node_modules/.bin/nodemon -e js,ts,json index.ts",
+    "dev:worker": "cd worker && FORCE_COLOR=1 NODE_ENV=development DEBUG='worker,upgrade*' exec ../node_modules/.bin/nodemon -e js,ts,json index.ts",
+    "dev:ui": "cd ui && FORCE_COLOR=1 NODE_CONFIG_DIR=../api/config/ exec ../node_modules/.bin/vite --port ${DEV_UI_PORT}",
     "lint": "eslint . && npm -w ui run lint",
     "lint-fix": "eslint --fix . && npm -w ui run lint-fix",
     "prepare": "husky || true",
@@ -47,11 +52,10 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
-    "@data-fair/lib-common-types": "^1.27.0",
-    "@data-fair/lib-dev": "^0.1.0",
-    "@data-fair/lib-node": "^2.16.1",
-    "@data-fair/lib-utils": "^1.14.0",
-    "@data-fair/openapi-mcp": "^0.12.0",
+    "@data-fair/lib-common-types": "^1.28.1",
+    "@data-fair/lib-node": "^3.0.0",
+    "@data-fair/lib-utils": "^1.15.0",
+    "@data-fair/openapi-mcp": "^0.14.2",
     "@json-layout/agents": "^0.5.0",
     "@playwright/test": "^1.52.0",
     "@types/config": "^3.3.5",
@@ -66,6 +70,7 @@
     "jose": "^6.2.17",
     "neostandard": "^0.14.1",
     "nodemon": "^3.1.14",
+    "pino-pretty": "^13.2.0",
     "tough-cookie": "^5.0.0",
     "typescript": "^6.0.3"
   }

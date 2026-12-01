@@ -6,20 +6,27 @@ import { runsMetrics } from './metrics.ts'
 import eventsQueue from '@data-fair/lib-node/events-queue.js'
 import config from '#config'
 import mongo from '#mongo'
-import { internalError } from '@data-fair/lib-node/observer.js'
+import log from '@data-fair/lib-node/log.js'
 import { isDocumentTooLargeError, shouldDisableForFailures } from './runs-operations.ts'
+
+const runTitles = {
+  'log-error': (title: string) => ({ en: `The processing ${title} finished but its log contains errors`, fr: `Le traitement ${title} s'est terminé mais son journal contient des erreurs` }),
+  'finish-ok': (title: string) => ({ en: `The processing ${title} finished without errors`, fr: `Le traitement ${title} s'est terminé sans erreur` }),
+  'finish-error': (title: string) => ({ en: `The processing ${title} failed`, fr: `Le traitement ${title} a échoué` }),
+  disabled: (title: string) => ({ en: `The processing ${title} was disabled after failing ${config.maxFailures} times in a row`, fr: `Le traitement ${title} a été désactivé après ${config.maxFailures} échecs consécutifs` })
+}
 
 const sendProcessingEvent = (
   run: Run,
-  statusText: string,
-  statusKey: string,
+  action: keyof typeof runTitles,
   body?: string
 ) => {
-  // @test:spy("pushEvent", `processings:processing-${statusKey}:${run.processing._id}`)
+  // @test:spy("pushEvent", `processings:processing-${action}:${run.processing._id}`)
   eventsQueue.pushEvent({
-    title: `Le traitement ${run.processing.title} ${statusText}.`,
-    topic: { key: `processings:processing-${statusKey}:${run.processing._id}` },
+    title: runTitles[action](run.processing.title),
+    topic: { key: `processings:processing-${action}:${run.processing._id}` },
     sender: run.owner,
+    // the run's own error messages, not translated
     body,
     visibility: 'private' as const,
     urlParams: {
@@ -28,12 +35,12 @@ const sendProcessingEvent = (
     resource: {
       type: 'processing',
       id: run.processing._id,
-      title: 'Traitement associé : ' + run.processing.title,
+      title: run.processing.title,
     },
     originator: {
       internalProcess: {
         id: 'processings-worker',
-        name: 'Processings Worker'
+        title: 'Processings Worker'
       }
     }
   })
@@ -93,7 +100,7 @@ export const finish = async (run: Run, errorMessage: string | undefined = undefi
     if (!isDocumentTooLargeError(err)) throw err
     // A run whose log filled the document would otherwise be impossible to
     // finish or kill, and the kill loop would retry it forever.
-    console.warn('run document too large to be finished, truncating its log', run._id)
+    log.warn('run document too large to be finished, truncating its log', { code: 'run-too-large', runId: run._id })
     await truncateLog(run._id)
     lastRun = await mongo.runs.findOneAndUpdate(
       { _id: run._id },
@@ -101,14 +108,14 @@ export const finish = async (run: Run, errorMessage: string | undefined = undefi
       { returnDocument: 'after', projection: { processing: 0, owner: 0 } }
     )
   }
-  if (!lastRun) return internalError('processing-worker', 'Last run not found after finish update')
+  if (!lastRun) return log.error('last run not found after finish update', { code: 'processing-worker', runId: run._id })
   if (!lastRun.startedAt) {
     lastRun = (await mongo.runs.findOneAndUpdate(
       { _id: run._id },
       { $set: { startedAt: lastRun.finishedAt } },
       { returnDocument: 'after', projection: { processing: 0, owner: 0 } }
     ))
-    if (!lastRun) return internalError('processing-worker', 'Last run not found after startedAt update')
+    if (!lastRun) return log.error('last run not found after startedAt update', { code: 'processing-worker', runId: run._id })
   }
   await wsEmitter.emit(`processings/${run.processing._id}/run-patch`, { _id: run._id, patch: query.$set })
   const duration = (new Date(lastRun.finishedAt!).getTime() - new Date(lastRun.startedAt!).getTime()) / 1000
@@ -118,17 +125,12 @@ export const finish = async (run: Run, errorMessage: string | undefined = undefi
   if (lastRun.status === 'finished') {
     const errorLogs = lastRun.log.filter((l) => l.type === 'error')
     if (errorLogs.length) {
-      sendProcessingEvent(
-        run,
-        's\'est terminé correctement mais son journal contient des erreurs',
-        'log-error',
-        errorLogs.map((l) => l.msg).join('\n --- \n')
-      )
+      sendProcessingEvent(run, 'log-error', errorLogs.map((l) => l.msg).join('\n --- \n'))
     } else {
-      sendProcessingEvent(run, 's\'est terminé sans erreurs', 'finish-ok')
+      sendProcessingEvent(run, 'finish-ok')
     }
   } else if (lastRun.status === 'error') {
-    sendProcessingEvent(run, 'a échoué', 'finish-error', errorMessage)
+    sendProcessingEvent(run, 'finish-error', errorMessage)
 
     const raw = (await mongo.runs.aggregate([
       { $match: { 'processing._id': run.processing._id } },
@@ -167,7 +169,7 @@ export const finish = async (run: Run, errorMessage: string | undefined = undefi
         { _id: run.processing._id },
         { $set: { active: false } }
       )
-      sendProcessingEvent(run, `a été désactivé car il a échoué ${config.maxFailures} fois de suite`, 'disabled')
+      sendProcessingEvent(run, 'disabled')
     }
   }
 

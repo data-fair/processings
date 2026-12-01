@@ -19,7 +19,7 @@
       v-else
       :icon="mdiPowerPlug"
       icon-color="primary"
-      :text="pluginFetch.data.value?.title?.fr ?? pluginFetch.data.value?.title?.en ?? pluginFetch.data.value?.name ?? processing.plugin"
+      :text="localizedText(pluginFetch.data.value?.title, locale) ?? pluginFetch.data.value?.name ?? processing.plugin"
     />
 
     <!-- Linked dataset -->

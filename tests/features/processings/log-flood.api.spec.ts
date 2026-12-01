@@ -26,7 +26,7 @@ test.describe('run log size guard', () => {
 
   test('a task flooding its log is failed once the run document is full', async () => {
     test.setTimeout(300_000)
-    const superadmin = await axiosAuth('test_superadmin@test.com')
+    const superadmin = await axiosAuth('test_processings_superadmin@test.com')
 
     const plugin = await publishFixturePlugin({
       name: '@data-fair-tests/processing-log-flood',
@@ -36,7 +36,7 @@ test.describe('run log size guard', () => {
     const processing = (await superadmin.post('/api/v1/processings', {
       title: 'Log flood test',
       plugin: plugin.pluginId,
-      owner: { type: 'user', id: 'test_superadmin', name: 'Test Super Admin' },
+      owner: { type: 'user', id: 'test_processings_superadmin', name: 'Test Super Admin' },
       active: true,
       config: {}
     })).data
@@ -52,7 +52,7 @@ test.describe('run log size guard', () => {
     expect(flooding.length).toBeGreaterThan(0)
     for (const entry of flooding) expect(entry.msg).toBe('x'.repeat(maxLogEntryLength) + '...')
     // the document filled up, the log was truncated to make room for the guard message and finish()
-    expect(log.some(l => l.type === 'error' && /taille maximale/.test(l.msg))).toBe(true)
+    expect(log.some(l => l.type === 'error' && /maximum allowed size/.test(l.msg))).toBe(true)
     expect(Buffer.byteLength(JSON.stringify(log))).toBeLessThan(mongoDocumentLimit / 4)
     expect(log[log.length - 1].type).toBe('debug') // finish() could still add its entry
   })
