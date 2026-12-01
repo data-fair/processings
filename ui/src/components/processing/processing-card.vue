@@ -1,7 +1,7 @@
 <template>
   <v-card
-    class="h-100"
     :to="`/processings/${processing._id}`"
+    class="h-100"
   >
     <v-card-item class="text-primary">
       <!-- Processing title -->
@@ -31,10 +31,10 @@
         <!-- Plugin name -->
         <v-list-item v-if="pluginFetch.loading.value">
           <v-progress-circular
-            indeterminate
             color="primary"
             size="small"
             width="3"
+            indeterminate
           />
         </v-list-item>
         <v-list-item
@@ -64,8 +64,8 @@
         >
           <template #prepend>
             <v-icon
-              color="primary"
               :icon="mdiDatabase"
+              color="primary"
             />
           </template>
           {{ processing.config.dataset.title || processing.config.dataset.id }}
@@ -79,9 +79,9 @@
           >
             <template #prepend>
               <v-progress-circular
-                indeterminate
                 color="primary"
                 size="small"
+                indeterminate
               />
             </template>
             {{ t('runStarted') }} {{ dayjs(processing.lastRun.startedAt).fromNow() }}
@@ -90,8 +90,8 @@
           <v-list-item v-if="processing.lastRun.status === 'finished'">
             <template #prepend>
               <v-icon
-                color="success"
                 :icon="mdiCheckCircle"
+                color="success"
               />
             </template>
             {{ t('lastRunFinished') }} {{ dayjs(processing.lastRun.finishedAt).fromNow() }}
@@ -101,8 +101,8 @@
           <v-list-item v-if="processing.lastRun.status === 'error'">
             <template #prepend>
               <v-icon
-                color="error"
                 :icon="mdiAlert"
+                color="error"
               />
             </template>
             {{ t('lastRunError') }} {{ dayjs(processing.lastRun.finishedAt).fromNow() }}
@@ -112,8 +112,8 @@
           <v-list-item v-if="processing.lastRun.status === 'kill' || processing.lastRun.status === 'killed'">
             <template #prepend>
               <v-icon
-                color="accent"
                 :icon="mdiStop"
+                color="accent"
               />
             </template>
             <span>{{ t('lastRunKilled') }} {{ dayjs(processing.lastRun.finishedAt).fromNow() }}</span>
@@ -122,8 +122,8 @@
         <v-list-item v-else>
           <template #prepend>
             <v-icon
-              color="primary"
               :icon="mdiInformation"
+              color="primary"
             />
           </template>
           <span>{{ t('noRuns') }}</span>
@@ -134,8 +134,8 @@
           <v-list-item v-if="processing.nextRun.status === 'scheduled'">
             <template #prepend>
               <v-icon
-                color="primary"
                 :icon="mdiClock"
+                color="primary"
               />
             </template>
             <span>{{ t('nextRunScheduled') }} {{ dayjs(processing.nextRun.scheduledAt).fromNow() }}</span>
@@ -144,8 +144,8 @@
           <v-list-item v-if="processing.nextRun.status === 'triggered'">
             <template #prepend>
               <v-icon
-                color="primary"
                 :icon="mdiPlayCircle"
+                color="primary"
               />
             </template>
             <span>
@@ -173,27 +173,6 @@
     </v-card-text>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
-const { t, locale } = useI18n()
-const { dayjs } = useLocaleDayjs()
-
-const props = defineProps({
-  pluginName: {
-    type: String,
-    default: null
-  },
-  processing: {
-    type: Object,
-    default: null
-  },
-  showOwner: Boolean
-})
-
-const pluginFetch = usePluginFetch(props.processing._id)
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -227,3 +206,24 @@ const pluginFetch = usePluginFetch(props.processing._id)
     inactive: Inactif
 
 </i18n>
+
+<script setup lang="ts">
+import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
+const { t, locale } = useI18n()
+const { dayjs } = useLocaleDayjs()
+
+const props = defineProps({
+  pluginName: {
+    type: String,
+    default: null
+  },
+  processing: {
+    type: Object,
+    default: null
+  },
+  showOwner: Boolean
+})
+
+const pluginFetch = usePluginFetch(props.processing._id)
+
+</script>

@@ -28,6 +28,15 @@
   </v-card>
 </template>
 
+<i18n lang="yaml">
+  en:
+    runs: Runs
+
+  fr:
+    runs: Exécutions
+
+</i18n>
+
 <script setup lang="ts">
 import type { Run } from '#api/types'
 
@@ -83,12 +92,3 @@ onUnmounted(() => {
 
 defineExpose({ refresh: () => runs.refresh() })
 </script>
-
-<i18n lang="yaml">
-  en:
-    runs: Runs
-
-  fr:
-    runs: Exécutions
-
-</i18n>

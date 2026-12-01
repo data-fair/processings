@@ -1,7 +1,7 @@
 <template>
   <v-container
-    data-iframe-height
     style="min-height:500px"
+    data-iframe-height
   >
     <!-- Skeleton loader-->
     <v-row
@@ -72,6 +72,21 @@
   </v-container>
 </template>
 
+<i18n lang="yaml">
+  en:
+    authRequired: Authentication required
+    processingDisplayed: No processings | {displayed}/{count} processing displayed | {displayed}/{count} processings displayed
+    noProcessingsCreated: You haven't created any processings yet.
+    noProcessingsDisplayed: No results match the search criteria.
+
+  fr:
+    authRequired: Authentification nécessaire
+    processingDisplayed: Aucun traitement | {displayed}/{count} traitement affiché | {displayed}/{count} traitements affichés
+    noProcessingsCreated: Vous n'avez pas encore créé de traitement.
+    noProcessingsDisplayed: Aucun résultat ne correspond aux critères de recherche.
+
+</i18n>
+
 <script setup lang="ts">
 import type { Processing } from '#api/types'
 import { getAccountRole } from '@data-fair/lib-vue/session'
@@ -141,21 +156,6 @@ watch(
 )
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    authRequired: Authentication required
-    processingDisplayed: No processings | {displayed}/{count} processing displayed | {displayed}/{count} processings displayed
-    noProcessingsCreated: You haven't created any processings yet.
-    noProcessingsDisplayed: No results match the search criteria.
-
-  fr:
-    authRequired: Authentification nécessaire
-    processingDisplayed: Aucun traitement | {displayed}/{count} traitement affiché | {displayed}/{count} traitements affichés
-    noProcessingsCreated: Vous n'avez pas encore créé de traitement.
-    noProcessingsDisplayed: Aucun résultat ne correspond aux critères de recherche.
-
-</i18n>
 
 <style scoped>
 </style>

@@ -6,8 +6,8 @@
   >
     <template #prepend>
       <v-icon
-        color="primary"
         :icon="mdiPlusCircle"
+        color="primary"
       />
     </template>
     {{ t('createNewProcessing') }}
@@ -24,8 +24,8 @@
       <v-list-item v-bind="props">
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiBell"
+            color="primary"
           />
         </template>
         {{ t('notifications') }}
@@ -50,9 +50,9 @@
   <v-select
     v-model="statusesSelected"
     :items="statusesItems"
+    :label="t('status')"
     item-title="display"
     item-value="statusKey"
-    :label="t('status')"
     class="mt-4 mx-4"
     chips
     closable-chips
@@ -63,9 +63,9 @@
   <v-autocomplete
     v-model="pluginsSelected"
     :items="pluginsItems"
+    :label="t('plugin')"
     item-title="display"
     item-value="pluginKey"
-    :label="t('plugin')"
     class="mt-4 mx-4"
     chips
     closable-chips
@@ -76,8 +76,8 @@
   <v-switch
     v-if="adminMode"
     v-model="showAll"
-    color="admin"
     :label="t('showAllProcessings')"
+    color="admin"
     class="mt-2 mx-4 text-admin"
   />
 
@@ -86,9 +86,9 @@
     v-if="showAll"
     v-model="ownersSelected"
     :items="ownersItems"
+    :label="t('owner')"
     item-title="display"
     item-value="ownerKey"
-    :label="t('owner')"
     color="admin"
     class="mt-2 mx-4 text-admin"
     chips
@@ -97,6 +97,51 @@
     multiple
   />
 </template>
+
+<i18n lang="yaml">
+  en:
+    createNewProcessing: Create a new processing
+    deleted: Deleted
+    notifications: Notifications
+    owner: Owner
+    plugin: Plugin
+    showAllProcessings: Show all processings
+    status: Status
+    statusError: Failed
+    statusFinished: Finished
+    statusKill: Interrupting
+    statusKilled: Interrupted
+    statusNone: No run
+    statusRunning: Running
+    statusScheduled: Scheduled
+    statusTriggered: Triggered
+    topicDisabled: A processing was disabled because it failed too many times in a row
+    topicFinishError: A processing has failed
+    topicFinishOk: A processing completed without errors
+    topicLogError: A processing completed but its log contains errors
+
+  fr:
+    createNewProcessing: Créer un nouveau traitement
+    deleted: Supprimé
+    notifications: Notifications
+    owner: Propriétaire
+    plugin: Plugin
+    showAllProcessings: Voir tous les traitements
+    status: Statut
+    statusError: En échec
+    statusFinished: Terminé
+    statusKill: Interruption
+    statusKilled: Interrompu
+    statusNone: Aucune exécution
+    statusRunning: Démarré
+    statusScheduled: Planifié
+    statusTriggered: Déclenché
+    topicDisabled: Un traitement a été désactivé car il a échoué trop de fois à la suite
+    topicFinishError: Un traitement a échoué
+    topicFinishOk: Un traitement s'est terminé sans erreurs
+    topicLogError: Un traitement s'est terminé correctement mais son journal contient des erreurs
+
+</i18n>
 
 <script setup lang="ts">
 import SearchField from '@data-fair/lib-vuetify/search-field.vue'
@@ -223,51 +268,6 @@ const ownersItems = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    createNewProcessing: Create a new processing
-    deleted: Deleted
-    notifications: Notifications
-    owner: Owner
-    plugin: Plugin
-    showAllProcessings: Show all processings
-    status: Status
-    statusError: Failed
-    statusFinished: Finished
-    statusKill: Interrupting
-    statusKilled: Interrupted
-    statusNone: No run
-    statusRunning: Running
-    statusScheduled: Scheduled
-    statusTriggered: Triggered
-    topicDisabled: A processing was disabled because it failed too many times in a row
-    topicFinishError: A processing has failed
-    topicFinishOk: A processing completed without errors
-    topicLogError: A processing completed but its log contains errors
-
-  fr:
-    createNewProcessing: Créer un nouveau traitement
-    deleted: Supprimé
-    notifications: Notifications
-    owner: Propriétaire
-    plugin: Plugin
-    showAllProcessings: Voir tous les traitements
-    status: Statut
-    statusError: En échec
-    statusFinished: Terminé
-    statusKill: Interruption
-    statusKilled: Interrompu
-    statusNone: Aucune exécution
-    statusRunning: Démarré
-    statusScheduled: Planifié
-    statusTriggered: Déclenché
-    topicDisabled: Un traitement a été désactivé car il a échoué trop de fois à la suite
-    topicFinishError: Un traitement a échoué
-    topicFinishOk: Un traitement s'est terminé sans erreurs
-    topicLogError: Un traitement s'est terminé correctement mais son journal contient des erreurs
-
-</i18n>
 
 <style scoped>
 </style>

@@ -5,10 +5,10 @@
   >
     <v-alert
       v-if="pluginBroken"
+      :title="t('pluginUnavailableTitle')"
       type="error"
       variant="tonal"
       class="mb-4"
-      :title="t('pluginUnavailableTitle')"
     >
       {{ t('pluginUnavailableBody') }}
       <br>
@@ -94,6 +94,43 @@
     </navigation-right>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    frequency:
+      daily: Every day,
+      hours: ''
+      monthly: Every month,
+      weekly: Every week,
+    processings: Processings
+    processingTitle: 'Processing {title}'
+    search: 'Search...'
+    timezone: 'Timezone:'
+    updateError: Error while updating the processing
+    updateSuccess: Processing saved!
+    pluginTitle: 'Plugin {title}'
+    pluginUnavailableTitle: Plugin unavailable
+    pluginUnavailableBody: This processing's plugin has been removed or its access revoked. You can no longer edit or run this processing, but you can still view its run history and delete it.
+    configSchemaFetchError: Failed to load the plugin's configuration schema
+
+  fr:
+    frequency:
+      daily: Tous les jours,
+      hours: ''
+      monthly: Tous les mois,
+      weekly: Toutes les semaines,
+    processings: Traitements
+    processingTitle: 'Traitement {title}'
+    search: 'Rechercher...'
+    timezone: 'Fuseau horaire :'
+    updateError: Erreur lors de la mise à jour du traitement
+    updateSuccess: Traitement enregistré !
+    pluginTitle: 'Plugin {title}'
+    pluginUnavailableTitle: Plugin indisponible
+    pluginUnavailableBody: Le plugin de ce traitement a été supprimé ou son accès retiré. Vous ne pouvez plus modifier ni exécuter ce traitement, mais vous pouvez consulter son historique et le supprimer.
+    configSchemaFetchError: Échec du chargement du schéma de configuration du plugin
+
+</i18n>
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
@@ -356,43 +393,6 @@ const timezoneLabel = (timeZone?: string) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    frequency:
-      daily: Every day,
-      hours: ''
-      monthly: Every month,
-      weekly: Every week,
-    processings: Processings
-    processingTitle: 'Processing {title}'
-    search: 'Search...'
-    timezone: 'Timezone:'
-    updateError: Error while updating the processing
-    updateSuccess: Processing saved!
-    pluginTitle: 'Plugin {title}'
-    pluginUnavailableTitle: Plugin unavailable
-    pluginUnavailableBody: This processing's plugin has been removed or its access revoked. You can no longer edit or run this processing, but you can still view its run history and delete it.
-    configSchemaFetchError: Failed to load the plugin's configuration schema
-
-  fr:
-    frequency:
-      daily: Tous les jours,
-      hours: ''
-      monthly: Tous les mois,
-      weekly: Toutes les semaines,
-    processings: Traitements
-    processingTitle: 'Traitement {title}'
-    search: 'Rechercher...'
-    timezone: 'Fuseau horaire :'
-    updateError: Erreur lors de la mise à jour du traitement
-    updateSuccess: Traitement enregistré !
-    pluginTitle: 'Plugin {title}'
-    pluginUnavailableTitle: Plugin indisponible
-    pluginUnavailableBody: Le plugin de ce traitement a été supprimé ou son accès retiré. Vous ne pouvez plus modifier ni exécuter ce traitement, mais vous pouvez consulter son historique et le supprimer.
-    configSchemaFetchError: Échec du chargement du schéma de configuration du plugin
-
-</i18n>
 
 <style scoped>
 </style>
