@@ -1,3 +1,4 @@
+import type { WebSocketRoute } from '@playwright/test'
 import { test, expect } from '../../fixtures/login.ts'
 import { axiosAuth, clean } from '../../support/axios.ts'
 import { publishFixturePlugin } from '../../support/registry.ts'
@@ -62,6 +63,48 @@ test.describe('processing edit page — explicit save', () => {
     await expect(saveBtn).toHaveCount(0, { timeout: 10000 })
     expect(patches).toHaveLength(1)
     expect((await superadmin.get(`/api/v1/processings/${id}`)).data.title).toBe('Renamed processing')
+  })
+
+  test('a config patched by a run during an edit survives the save', async ({ page, goToWithAuth }) => {
+    const { superadmin, id } = await setup()
+    const config = { datasetMode: 'create', dataset: { title: 'Hello world' }, overwrite: false, message: 'Hello' }
+    await superadmin.put(`/api/v1/processings/${id}/config`, config)
+
+    // the page's websocket goes through as is, the test injects the patch-config message a run would send
+    const channel = `processings/${id}/patch-config`
+    let pageWs: WebSocketRoute | undefined
+    let subscribed = false
+    await page.routeWebSocket(/\/processings\/api\//, ws => {
+      pageWs = ws
+      const server = ws.connectToServer()
+      ws.onMessage(message => {
+        if (typeof message === 'string' && JSON.parse(message).channel === channel) subscribed = true
+        server.send(message)
+      })
+    })
+    const patchBodies: any[] = []
+    page.on('request', (req) => { if (req.method() === 'PATCH') patchBodies.push(req.postDataJSON()) })
+
+    await goToWithAuth(`/processings/processings/${id}`, 'test_processings_superadmin')
+    await expect(page.locator('.vjsf')).toBeVisible({ timeout: 20000 })
+    await expect.poll(() => subscribed).toBe(true)
+    const titleField = page.getByLabel('Titre', { exact: true }).first()
+    await titleField.fill('Renamed processing')
+    await titleField.blur()
+    const saveBtn = page.getByRole('button', { name: 'Enregistrer' })
+    await expect(saveBtn).toBeVisible()
+
+    // what the worker does on context.patchConfig(): the config is written, then the message sent
+    const patch = { message: 'Patched by the run' }
+    await superadmin.put(`/api/v1/processings/${id}/config`, { ...config, ...patch })
+    pageWs!.send(JSON.stringify({ channel, data: { patch } }))
+
+    await saveBtn.click()
+    await expect(saveBtn).toHaveCount(0, { timeout: 10000 })
+    const saved = (await superadmin.get(`/api/v1/processings/${id}`)).data
+    expect(saved.title).toBe('Renamed processing')
+    expect(saved.config.message).toBe('Patched by the run')
+    expect(patchBodies.map(body => Object.keys(body))).toEqual([['title']])
   })
 
   test('leave guard blocks navigation while there are unsaved changes', async ({ page, goToWithAuth }) => {
