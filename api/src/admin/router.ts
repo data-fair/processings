@@ -1,8 +1,8 @@
 import { resolve } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { Router } from 'express'
-import { session } from '@data-fair/lib-express'
-import { getStatus } from './status.ts'
+import { session, createStatusHandler } from '@data-fair/lib-express'
+import { ownChecks } from './health.ts'
 
 const router = Router()
 export default router
@@ -26,7 +26,4 @@ router.get('/info', (req, res) => {
   res.send(info)
 })
 
-router.get('/status', async (req, res) => {
-  const status = await getStatus(req)
-  res.send(status)
-})
+router.get('/status', createStatusHandler(ownChecks))
