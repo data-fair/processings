@@ -41,6 +41,6 @@
     "vuetify": "^4.0.3"
   },
   "devDependencies": {
-    "@data-fair/lib-express": "^2.0.0"
+    "@data-fair/lib-express": "^2.1.0"
   }
 }
