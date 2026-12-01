@@ -74,6 +74,7 @@
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
+import { getAccountRole } from '@data-fair/lib-vue/session'
 import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t } = useI18n()
@@ -95,22 +96,8 @@ const owner = computed(() => {
     return session.state.account
   }
 })
-const ownerRole = computed(() => {
-  const user = session.state.user
-  if (owner.value.type === 'user') {
-    if (owner.value.id === user.id) return 'admin'
-    else return 'anonymous'
-  }
-  const userOrg = user.organizations.find(o => {
-    if (o.id !== owner.value.id) return false
-    if (!o.department) return true
-    if (o.department === owner.value.department) return true
-    return false
-  })
-  return userOrg ? userOrg.role : 'anonymous'
-})
 const ownerFilter = computed(() => `${owner.value.type}:${owner.value.id}${owner.value.department ? ':' + owner.value.department : ''}`)
-const canAdmin = computed(() => ownerRole.value === 'admin' || !!session.state.user?.adminMode)
+const canAdmin = computed(() => getAccountRole(session.state, owner.value, { allAccounts: true }) === 'admin')
 
 /*
   fetch and filter resources
