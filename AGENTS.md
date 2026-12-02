@@ -94,7 +94,8 @@ Timeout: 30 s per test, hooks included; specs that run plugins through the worke
 `test.slow()` instead of raising it. `clean()` fails, naming the runs, when the worker is
 still busy after 10 s: the culprit is the test that left them.
 
-e2e specs log in with the fixture of `tests/fixtures/login.ts`.
+e2e specs log in with the fixture of `tests/fixtures/login.ts`, a thin wrapper over the shared
+login helper `@data-fair/lib-node/playwright-login.js`.
 
 Tests are organized under `tests/features/<topic>/<name>.{unit,api,e2e}.spec.ts`.
 The `state-setup` project pings `/api/v1/test-env/pending-tasks`, seeds the test sub-space and sets up the
