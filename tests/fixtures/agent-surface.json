@@ -323,10 +323,96 @@
               ],
               "oneOf": [
                 {
+                  "title": "Annual",
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "annual"
+                    },
+                    "month": {
+                      "title": "Month",
+                      "type": "string",
+                      "oneOf": [
+                        {
+                          "const": "1",
+                          "title": "January"
+                        },
+                        {
+                          "const": "2",
+                          "title": "February"
+                        },
+                        {
+                          "const": "3",
+                          "title": "March"
+                        },
+                        {
+                          "const": "4",
+                          "title": "April"
+                        },
+                        {
+                          "const": "5",
+                          "title": "May"
+                        },
+                        {
+                          "const": "6",
+                          "title": "June"
+                        },
+                        {
+                          "const": "7",
+                          "title": "July"
+                        },
+                        {
+                          "const": "8",
+                          "title": "August"
+                        },
+                        {
+                          "const": "9",
+                          "title": "September"
+                        },
+                        {
+                          "const": "10",
+                          "title": "October"
+                        },
+                        {
+                          "const": "11",
+                          "title": "November"
+                        },
+                        {
+                          "const": "12",
+                          "title": "December"
+                        }
+                      ],
+                      "default": "1"
+                    },
+                    "dayOfWeek": {
+                      "const": "*"
+                    },
+                    "dayOfMonth": {
+                      "title": "Day of the Month",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 28,
+                      "default": 1
+                    },
+                    "hour": {
+                      "title": "Hour",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 23,
+                      "default": 0
+                    }
+                  }
+                },
+                {
                   "title": "Monthly",
                   "properties": {
                     "type": {
                       "const": "monthly"
+                    },
+                    "month": {
+                      "const": "*"
                     },
                     "dayOfWeek": {
                       "const": "*"
@@ -357,6 +443,9 @@
                   "properties": {
                     "type": {
                       "const": "weekly"
+                    },
+                    "month": {
+                      "const": "*"
                     },
                     "dayOfMonth": {
                       "const": "*"
@@ -411,6 +500,9 @@
                     "type": {
                       "const": "daily"
                     },
+                    "month": {
+                      "const": "*"
+                    },
                     "dayOfMonth": {
                       "const": "*"
                     },
@@ -432,6 +524,9 @@
                     "type": {
                       "const": "hours"
                     },
+                    "month": {
+                      "const": "*"
+                    },
                     "dayOfMonth": {
                       "const": "*"
                     },
@@ -452,9 +547,6 @@
                 }
               ],
               "properties": {
-                "month": {
-                  "const": "*"
-                },
                 "minute": {
                   "title": "Minute",
                   "type": "integer",
