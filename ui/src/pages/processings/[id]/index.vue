@@ -360,6 +360,7 @@ const timezoneLabel = (timeZone?: string) => {
 <i18n lang="yaml">
   en:
     frequency:
+      annual: Every year,
       daily: Every day,
       hours: ''
       monthly: Every month,
@@ -377,6 +378,7 @@ const timezoneLabel = (timeZone?: string) => {
 
   fr:
     frequency:
+      annual: Tous les ans,
       daily: Tous les jours,
       hours: ''
       monthly: Tous les mois,
