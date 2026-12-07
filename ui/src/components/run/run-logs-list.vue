@@ -30,20 +30,20 @@
         <span v-if="log.progress && !log.total">({{ log.progress.toLocaleString(locale) }})</span>
         <span v-if="log.total">({{ (log.progress || 0).toLocaleString(locale) }} / {{ log.total.toLocaleString(locale) }})</span>
         <v-progress-linear
-          rounded
           :color="taskColor(log)"
           :indeterminate="!log.progress || !log.total"
           :model-value="log.total ? ((log.progress || 0) / log.total) * 100 : 0"
+          rounded
         />
       </span>
       <v-spacer />
       <v-btn
         v-if="isSuperadmin && hasExtra(log)"
+        :append-icon="expanded[log.date] ? mdiChevronUp : mdiChevronDown"
         class="align-self-center"
         variant="text"
         size="small"
         color="admin"
-        :append-icon="expanded[log.date] ? mdiChevronUp : mdiChevronDown"
         @click="expanded[log.date] = !expanded[log.date]"
       >
         {{ t('viewExtra') }}
@@ -77,6 +77,20 @@
     </v-expand-transition>
   </div>
 </template>
+
+<i18n lang="yaml">
+  en:
+    viewExtra: View extra
+    copy: Copy
+    extraCopied: Extra copied to clipboard
+    httpError: HTTP error
+
+  fr:
+    viewExtra: Voir l'extra
+    copy: Copier
+    extraCopied: Extra copié dans le presse-papier
+    httpError: Erreur HTTP
+</i18n>
 
 <script setup lang="ts">
 const { t, locale } = useI18n()
@@ -129,20 +143,6 @@ const logTextClass = (log: LogEntry) => {
 
 const formatDate = (date: string) => dayjs(date).format('lll')
 </script>
-
-<i18n lang="yaml">
-  en:
-    viewExtra: View extra
-    copy: Copy
-    extraCopied: Extra copied to clipboard
-    httpError: HTTP error
-
-  fr:
-    viewExtra: Voir l'extra
-    copy: Copier
-    extraCopied: Extra copié dans le presse-papier
-    httpError: Erreur HTTP
-</i18n>
 
 <style scoped>
 </style>

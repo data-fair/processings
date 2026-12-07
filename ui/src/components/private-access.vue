@@ -3,10 +3,10 @@
     <v-checkbox
       v-model="localPatch.public"
       :label="t('public')"
-      hide-details
       class="mr-4"
       color="primary"
       density="compact"
+      hide-details
       @update:model-value="onChange"
     />
     <v-autocomplete
