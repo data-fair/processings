@@ -41,7 +41,7 @@
   </v-menu>
 
   <!-- Search field -->
-  <search-field
+  <df-search-field
     v-model="search"
     class="mt-2"
   />
@@ -144,7 +144,6 @@
 </i18n>
 
 <script setup lang="ts">
-import SearchField from '@data-fair/lib-vuetify/search-field.vue'
 import '@data-fair/frame/lib/d-frame.js'
 
 const { t, locale } = useI18n()

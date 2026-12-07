@@ -73,7 +73,7 @@
       class="mt-4"
     />
 
-    <navigation-right v-if="processing">
+    <df-navigation-right v-if="processing">
       <processing-actions
         :processing="processing"
         :processing-schema="processingSchema"
@@ -88,7 +88,7 @@
         @cancel="resetEdit"
         @triggered="runs && runs.refresh()"
       />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -144,7 +144,6 @@ import timeZones from 'timezones.json'
 import Vjsf, { type Options as VjsfOptions } from '@koumoul/vjsf'
 import { v2compat } from '@koumoul/vjsf/compat/v2'
 import { toCRON } from '@data-fair/processings-shared/runs.ts'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import clone from '@data-fair/lib-utils/clone.js'
 import equal from 'fast-deep-equal'
 

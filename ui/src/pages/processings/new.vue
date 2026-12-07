@@ -97,7 +97,7 @@
             v-model="newProcessing.title"
             :label="t('title')"
           />
-          <owner-pick
+          <df-owner-pick
             v-model="newProcessing.owner"
             v-model:ready="ownersReady"
           />
@@ -163,8 +163,6 @@
 </i18n>
 
 <script setup lang="ts">
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
-
 // Subset of registry's Artefact shape that the picker actually uses. Kept
 // inline to avoid importing the registry types into processings. The
 // artefact `_id` is the registry artefact id, stored directly as

@@ -16,7 +16,7 @@
 
       <!-- Owner -->
       <template #append>
-        <owner-avatar
+        <df-owner-avatar
           v-if="showOwner"
           :owner="processing.owner"
         />
@@ -208,7 +208,6 @@
 </i18n>
 
 <script setup lang="ts">
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
 const { t, locale } = useI18n()
 const { dayjs } = useLocaleDayjs()
 

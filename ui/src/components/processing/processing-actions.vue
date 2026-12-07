@@ -248,7 +248,7 @@
         indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           message=" "
@@ -427,7 +427,6 @@ fr:
 
 <script setup lang="ts">
 import type { Account } from '@data-fair/lib-vue/session'
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 import '@data-fair/frame/lib/d-frame.js'
 
 const emit = defineEmits(['triggered', 'save', 'cancel'])
