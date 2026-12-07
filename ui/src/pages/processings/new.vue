@@ -37,7 +37,6 @@
             variant="outlined"
             class="my-4"
             clearable
-            hide-details
           />
           <div
             v-for="group in orderedGroups"
@@ -97,7 +96,6 @@
           <v-text-field
             v-model="newProcessing.title"
             :label="t('title')"
-            hide-details
           />
           <owner-pick
             v-model="newProcessing.owner"

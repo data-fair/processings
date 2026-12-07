@@ -6,7 +6,6 @@
       class="mr-4"
       color="primary"
       density="compact"
-      hide-details
       @update:model-value="onChange"
     />
     <v-autocomplete
@@ -22,7 +21,6 @@
       density="compact"
       max-width="500"
       return-object
-      hide-details
       hide-no-data
       multiple
       clearable

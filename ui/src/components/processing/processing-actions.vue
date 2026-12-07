@@ -148,7 +148,6 @@
           :label="t('newProcessingTitleLabel')"
           :placeholder="processing?.title + ' ' + t('copy')"
           class="mt-4"
-          hide-details="auto"
         />
       </v-card-text>
       <v-card-actions>

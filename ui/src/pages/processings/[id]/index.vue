@@ -19,9 +19,6 @@
     </h2>
     <v-defaults-provider
       :defaults="{
-        global: {
-          hideDetails: 'auto'
-        },
         VAutocomplete: {
           persistentPlaceholder: true,
           placeholder: t('search')
