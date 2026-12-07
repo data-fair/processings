@@ -16,11 +16,7 @@
         cols="12"
         class="d-flex"
       >
-        <v-skeleton-loader
-          :class="$vuetify.theme.current.dark ? 'w-100' : 'w-100 skeleton'"
-          height="200"
-          type="article"
-        />
+        <card-skeleton />
       </v-col>
     </v-row>
     <!-- No processings created -->
@@ -75,6 +71,7 @@
 <script setup lang="ts">
 import type { Processing } from '#api/types'
 import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
+import cardSkeleton from '~/components/card/card-skeleton.vue'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated(() => new Error(t('authRequired')))
@@ -121,7 +118,7 @@ const processingsParams = computed(() => {
     size: '10000',
     showAll: showAll.value,
     sort: 'updated.date:-1',
-    select: '_id,title,plugin,lastRun,nextRun,owner,active,config,scheduling'
+    select: '_id,title,plugin,lastRun,nextRun,owner,active,config,scheduling,updated,created'
   }
   if (plugins.value.length) params.plugins = plugins.value.join(',')
   if (statuses.value.length) params.statuses = statuses.value.join(',')

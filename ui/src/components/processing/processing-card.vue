@@ -18,7 +18,6 @@
     <card-meta-line
       v-else
       :icon="mdiPowerPlug"
-      icon-color="primary"
       :text="localizedText(pluginFetch.data.value?.title, locale) ?? pluginFetch.data.value?.name ?? processing.plugin"
     />
 
@@ -74,6 +73,12 @@
           {{ processing.active ? t('activeHelp') : t('inactiveHelp') }}
         </template>
       </card-hover-info>
+      <!-- Modification and creation dates -->
+      <card-dates
+        v-if="processing.updated"
+        :updated-at="processing.updated.date"
+        :created-at="processing.created?.date"
+      />
       <!-- Last run status, on the right -->
       <v-spacer />
       <card-state-info v-bind="state" />
@@ -91,6 +96,7 @@ import cardShell from '~/components/card/card-shell.vue'
 import cardMetaLine from '~/components/card/card-meta-line.vue'
 import cardHoverInfo from '~/components/card/card-hover-info.vue'
 import cardStateInfo from '~/components/card/card-state-info.vue'
+import cardDates from '~/components/card/card-dates.vue'
 
 const { t, locale } = useI18n()
 const { dayjs } = useLocaleDayjs()

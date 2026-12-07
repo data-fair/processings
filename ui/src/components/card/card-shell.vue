@@ -10,7 +10,7 @@
     <div class="d-flex align-start ga-3 px-2 pt-2">
       <slot name="prepend" />
       <div
-        class="df-card-title text-title-medium text-primary font-weight-bold flex-grow-1"
+        class="df-card-title text-primary font-weight-bold flex-grow-1"
         :title="title"
       >
         {{ title }}
@@ -90,6 +90,8 @@ defineProps<{
 .df-card:hover { border-color: rgb(var(--v-theme-primary)) !important; }
 /* a shrinking footer button (card-hover-info) truncates its text: its content grid cell must be allowed to shrink */
 .df-card-shrink > .v-btn__content { min-width: 0; }
+/* between title-medium (16px) and title-large (22px) */
+.df-card-title { font-size: 1.125rem; line-height: 1.5rem; }
 /* vuetify has no line clamp class */
 .df-card-title, .df-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 </style>
