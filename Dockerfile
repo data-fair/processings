@@ -1,13 +1,13 @@
 # =============================
 # Base Node image
 # =============================
-FROM node:24.22.1-alpine3.24@sha256:1200d815de24f8dcca745fbf7651d166034a35adbcad8860a8538ffff44f1420 AS base
+FROM node:24.23.0-alpine3.25@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS base
 
 # pick up alpine security fixes published after the base image was built
 RUN apk upgrade --no-cache
 # the npm bundled with node lags behind on its own dependencies' security fixes,
 # it cannot be removed as lib-node-registry runs "npm rebuild" on plugins with native modules
-RUN npm install -g npm@11.21.0 && npm cache clean --force
+RUN npm install -g npm@11.21.3 && npm cache clean --force
 # corepack and yarn are never used
 RUN rm -rf /usr/local/lib/node_modules/corepack /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
@@ -146,9 +146,9 @@ COPY --from=types /app/api/config api/config
 COPY --from=api-installer /app/api/node_modules api/node_modules
 COPY --from=api-installer /app/shared/node_modules shared/node_modules
 COPY --from=ui /app/ui/dist ui/dist
-COPY package.json README.md LICENSE BUILD.json* ./
 # artificially create a dependency to "worker" target for better caching in github ci
 COPY --from=worker /app/package.json package.json
+COPY package.json README.md LICENSE BUILD.json* ./
 EXPOSE 8080
 EXPOSE 9090
 # USER node # This would be great to use, but not possible as the volumes are mounted as root
