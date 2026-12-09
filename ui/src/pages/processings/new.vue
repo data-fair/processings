@@ -37,7 +37,6 @@
             variant="outlined"
             class="my-4"
             clearable
-            hide-details
           />
           <div
             v-for="group in orderedGroups"
@@ -85,7 +84,7 @@
             </template>
           </div>
           <v-alert
-            v-if="!filteredArtefacts.length && !installedPluginsFetch.loading.value"
+            v-if="!filteredArtefacts.length && !installedPluginsLoading"
             type="info"
             variant="tonal"
             class="mt-4"
@@ -97,9 +96,8 @@
           <v-text-field
             v-model="newProcessing.title"
             :label="t('title')"
-            hide-details
           />
-          <owner-pick
+          <df-owner-pick
             v-model="newProcessing.owner"
             v-model:ready="ownersReady"
           />
@@ -166,7 +164,6 @@
 
 <script setup lang="ts">
 import { getAccountRole } from '@data-fair/lib-vue/session'
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
 
 // Subset of registry's Artefact shape that the picker actually uses. Kept
 // inline to avoid importing the registry types into processings. The
@@ -210,14 +207,11 @@ const owner = computed(() => {
 const canAdmin = computed(() => getAccountRole(session.state, owner.value, { allAccounts: true }) === 'admin')
 if (!canAdmin.value) throw new Error(t('noPermission'))
 
-// Registry sits on the same domain at /registry — same-origin call, the
-// SimpleDirectory session cookie is sent automatically. Filtered server-side
-// to processing-category artefacts the calling account can see.
-const installedPluginsFetch = useFetch<{ results: RegistryArtefact[], count: number }>(
-  '/registry/api/v1/artefacts',
-  { query: { category: 'processing', size: 100 } }
-)
-const installedPlugins = computed(() => installedPluginsFetch.data.value?.results ?? [])
+// The registry's processing plugins the session's account can see, every page of them (use-registry-plugins.ts).
+// A deprecated plugin still runs its processings but is not offered for a new one.
+const registryPlugins = useRegistryPlugins()
+const installedPlugins = computed(() => (registryPlugins.plugins.value ?? []).filter(a => !a.deprecated))
+const installedPluginsLoading = computed(() => !registryPlugins.plugins.value && !registryPlugins.error.value)
 
 const search = ref('')
 const filteredArtefacts = computed(() => {

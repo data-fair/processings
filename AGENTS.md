@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-`@data-fair/processings` is a sister service of `data-fair`. It runs scheduled and on-demand
+`@data-fair/processings` is a service of Data Fair, the open-source data platform, alongside its core service `data-fair`. It runs scheduled and on-demand
 processings (NPM-installable plugins) that ingest, transform and publish datasets into a
 running `data-fair` instance. The project is a monorepo with four workspaces:
 
@@ -31,11 +31,7 @@ never overwritten. Production names (`MONGO_URL`, `PRIVATE_DIRECTORY_URL`, `PRIV
 log a failure per pushed event, an empty `EVENTS_PORT` turns the integration off), `openapi-viewer` (API docs) and
 `maildev` (catches the mails of simple-directory and of the worker's transport, plugins' `sendMail`).
 
-- Read the logs before restarting: nodemon (api, worker) and vite (ui) already reload on file changes.
-- Do not start, stop or restart the dev processes or containers of the user: ask.
-- Never `npm ci` / `npm install` while the env runs.
-- If a service is down, do not try to fix the infrastructure: read its logs (`dev/logs/`, or
-  `docker compose logs <service>` for a container) and report the problem to the user with the relevant lines.
+nodemon (api, worker) and vite (ui) reload on file changes.
 
 The dev environment also serves as the test environment: the Playwright test suite hits the
 running dev API, dev worker and dev UI. There is no separate test server.
@@ -98,9 +94,8 @@ Timeout: 30 s per test, hooks included; specs that run plugins through the worke
 `test.slow()` instead of raising it. `clean()` fails, naming the runs, when the worker is
 still busy after 10 s: the culprit is the test that left them.
 
-e2e specs log in through the simple-directory API (`tests/fixtures/login.ts`, one login per
-user and worker, renewed after 10 min) and turn off lib-vue's keepalive with a future
-`sd-keepalive` localStorage timestamp, so no page ever rotates the shared exchange token.
+e2e specs log in with the fixture of `tests/fixtures/login.ts`, a thin wrapper over the shared
+login helper `@data-fair/lib-node/playwright-login.js`.
 
 Tests are organized under `tests/features/<topic>/<name>.{unit,api,e2e}.spec.ts`.
 The `state-setup` project pings `/api/v1/test-env/pending-tasks`, seeds the test sub-space and sets up the
@@ -142,6 +137,13 @@ npm run check-types      # TypeScript
 npm run build-types      # generate type definitions for shared schemas
 npm -w ui run build      # build the Vue SPA
 ```
+
+## Architecture documentation
+
+Durable architecture docs live in `docs/architecture/`:
+
+- [Memory management](docs/architecture/memory-management.md) — task processings run as child processes, each with an explicit `--max-old-space-size` limit so a runaway plugin cannot grow its heap beyond its budget
+- [Registry integration (v6)](docs/architecture/v6-registry-integration.md) — plugin code, schemas, metadata and access moved to the registry, downloaded on demand into an ephemeral cache; the transition from the legacy plugins volume
 
 ## Logging
 

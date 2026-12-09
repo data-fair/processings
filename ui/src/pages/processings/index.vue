@@ -55,7 +55,7 @@
       </v-row>
     </template>
 
-    <navigation-right v-if="processingsFetch.data.value">
+    <df-navigation-right v-if="processingsFetch.data.value">
       <processings-actions
         v-model:search="search"
         v-model:show-all="showAll"
@@ -68,7 +68,7 @@
         :owner-filter="ownerFilter"
         :processings="displayProcessings"
       />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
 
@@ -90,7 +90,6 @@
 <script setup lang="ts">
 import type { Processing } from '#api/types'
 import { getAccountRole } from '@data-fair/lib-vue/session'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated(() => new Error(t('authRequired')))

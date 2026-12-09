@@ -148,7 +148,6 @@
           :label="t('newProcessingTitleLabel')"
           :placeholder="processing?.title + ' ' + t('copy')"
           class="mt-4"
-          hide-details="auto"
         />
       </v-card-text>
       <v-card-actions>
@@ -249,7 +248,7 @@
         indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           message=" "
@@ -427,8 +426,7 @@ fr:
 </i18n>
 
 <script setup lang="ts">
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
-import { Account } from '@data-fair/lib-vue/session'
+import type { Account } from '@data-fair/lib-vue/session'
 import '@data-fair/frame/lib/d-frame.js'
 
 const emit = defineEmits(['triggered', 'save', 'cancel'])

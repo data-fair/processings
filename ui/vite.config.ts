@@ -8,7 +8,7 @@ import Components from 'unplugin-vue-components/vite'
 import Vuetify from 'vite-plugin-vuetify'
 import microTemplate from '@data-fair/lib-utils/micro-template.js'
 import { VueRouterAutoImports } from 'vue-router/unplugin'
-import { autoImports, settingsPath } from '@data-fair/lib-vuetify/vite.js'
+import { autoImports, componentsResolver, settingsPath } from '@data-fair/lib-vuetify/vite.js'
 import { commonjsDeps } from '@koumoul/vjsf/utils/build.js'
 
 // dev ports come from .env (copied from dev/default.env), checked so a missing variable never becomes NaN
@@ -102,7 +102,7 @@ export default defineConfig(({ command, isPreview }) => ({
         'src/composables'
       ]
     }),
-    Components({ dts: './dts/components.d.ts' }),
+    Components({ dts: './dts/components.d.ts', resolvers: [componentsResolver] }),
     {
       name: 'inject-site-context',
       async transformIndexHtml (html) {
