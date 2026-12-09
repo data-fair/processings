@@ -156,6 +156,8 @@ export const publishFixturePlugin = async (opts: PublishOptions): Promise<Publis
 
   const form = new FormData()
   form.append('architecture', arch)
+  // without it the artefact is filed as "other" and the creation page does not offer it
+  form.append('category', 'processing')
   form.append('file', tgz, { filename: 'package.tgz', contentType: 'application/gzip' })
   // a processing plugin, as the registry lists it for the UI's plugin lists (picker, filter, cards); the default is `other`
   form.append('category', 'processing')

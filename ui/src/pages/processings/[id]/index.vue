@@ -330,9 +330,13 @@ const save = useAsyncAction(
     await new Promise(resolve => setTimeout(resolve, 1))
     if (!valid.value) return
 
+    const edit: Record<string, any> = editProcessing.value!
+    // a part missing from the stored processing is sent too: vjsf fills it with defaults (a config never saved)
+    const stored: Record<string, any> = processing.value ?? {}
+    const changedKeys = Object.keys(edit).filter(key => stored[key] === undefined || !equal(edit[key], savedEdit.value?.[key as keyof Processing]))
     await $fetch(`/processings/${processingId}`, {
       method: 'PATCH',
-      body: editProcessing.value
+      body: Object.fromEntries(changedKeys.map(key => [key, edit[key]]))
     })
 
     if (processing.value) Object.assign(processing.value, editProcessing.value)
@@ -349,7 +353,21 @@ const save = useAsyncAction(
 */
 const patchConfigWSChannel = `processings/${processingId}/patch-config`
 const ws = useWS('/processings/api/')
-const onPatchConfig = () => {
+const onPatchConfig = ({ patch }: { patch: Record<string, unknown> }) => {
+  // the reference and the edit take what the run patched, except a key being edited
+  if (hasDiff.value && savedEdit.value?.config && editProcessing.value?.config) {
+    const saved: Record<string, unknown> = { ...savedEdit.value.config }
+    const edited: Record<string, unknown> = { ...editProcessing.value.config }
+    for (const [key, value] of Object.entries(patch)) {
+      const targets = equal(edited[key], saved[key]) ? [saved, edited] : [saved]
+      for (const target of targets) {
+        if (value === null || value === undefined) delete target[key]
+        else target[key] = value
+      }
+    }
+    savedEdit.value = { ...savedEdit.value, config: saved }
+    editProcessing.value = { ...editProcessing.value, config: edited }
+  }
   fetchProcessing()
 }
 onMounted(() => {
