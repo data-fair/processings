@@ -4,7 +4,7 @@
 
 `@data-fair/processings` today stores plugin code on a persistent volume at `dataDir/plugins/{plugin-id}` and tracks per-plugin state in three sibling JSON files (`-access.json`, `-config.json`, `-metadata.json`). Installation goes through a superadmin-only `POST /api/v1/plugins` that runs `npm pack` + `npm install --omit=dev`. The API and worker both `import()` directly from the volume.
 
-We want to move plugin code, schemas, metadata and access fully into `@data-fair/registry` (sibling repo at `/home/alban/data-fair/registry`), so processings becomes stateless w.r.t. plugin content. The worker and API will use registry's `lib-node` to download plugin tarballs into a per-container ephemeral cache (k8s `emptyDir`) on demand.
+We want to move plugin code, schemas, metadata and access fully into `@data-fair/registry` (the registry repository), so processings becomes stateless w.r.t. plugin content. The worker and API will use registry's `lib-node` to download plugin tarballs into a per-container ephemeral cache (k8s `emptyDir`) on demand.
 
 This is a major version (v6.0) and a transition release: the legacy plugins volume is still optionally mounted, but only as a *read-only* source for two things:
 
@@ -31,7 +31,7 @@ Registry is the single source of truth for plugin code, schemas, public/private 
 
 ## Plan
 
-### A. Registry-side changes (`/home/alban/data-fair/registry`)
+### A. Registry-side changes (registry repository)
 
 #### A.1 Architecture-aware version resolution
 - `api/src/artefacts/service-pure.ts` — extend `resolveVersionQuery(artefactId, versionParam, architecture?)` to return `{ primaryFilter, fallbackFilter?, sort }`. When `architecture` is set, primary filter adds `{ architecture }`; fallback filter adds `{ architecture: { $exists: false } }`.
@@ -69,7 +69,7 @@ Registry is the single source of truth for plugin code, schemas, public/private 
   - download without `x-account` preserves bypass
   - `PATCH /artefacts/:id` works with `x-secret-key`
 
-### B. Processings — runtime (`/home/alban/data-fair/processings_feat-registry`)
+### B. Processings — runtime (this repository)
 
 #### B.1 Config keys
 - `api/config/type/schema.json` and `worker/config/type/schema.json` — top-level `privateRegistryUrl` (required), `secretKeys.registry` (alongside other internal secrets). `dataDir` is optional (defaults to null) and, when set, implies the legacy plugins volume is mounted (no separate flag).
@@ -294,7 +294,7 @@ volumes:
 
 ## Critical files to change
 
-Registry (`/home/alban/data-fair/registry`):
+Registry (registry repository):
 - `api/src/artefacts/service-pure.ts`
 - `api/src/artefacts/router.ts`
 - `api/src/auth.ts`
@@ -302,7 +302,7 @@ Registry (`/home/alban/data-fair/registry`):
 - `api/types/artefact/schema.js`
 - `lib-node/index.ts`, `lib-node/index.d.ts`
 
-Processings (`/home/alban/data-fair/processings_feat-registry`):
+Processings (this repository):
 - `worker/src/task/task.ts`
 - `api/src/processings/router.ts`
 - `api/src/app.ts`
