@@ -10,6 +10,6 @@
     "nanoid": "^6.0.1"
   },
   "devDependencies": {
-    "mongodb": "^6.17.0"
+    "mongodb": "^7.8.0"
   }
 }
