@@ -164,7 +164,6 @@
 
 <script setup lang="ts">
 import { getAccountRole } from '@data-fair/lib-vue/session'
-
 // Subset of registry's Artefact shape that the picker actually uses. Kept
 // inline to avoid importing the registry types into processings. The
 // artefact `_id` is the registry artefact id, stored directly as
