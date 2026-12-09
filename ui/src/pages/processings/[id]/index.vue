@@ -16,10 +16,10 @@
     </v-alert>
     <v-alert
       v-else-if="plugin?.deprecated"
+      :title="t('pluginDeprecatedTitle')"
       type="warning"
       variant="tonal"
       class="mb-4"
-      :title="t('pluginDeprecatedTitle')"
     >
       {{ t('pluginDeprecatedBody') }}
     </v-alert>
@@ -104,6 +104,7 @@
 <i18n lang="yaml">
   en:
     frequency:
+      annual: Every year,
       daily: Every day,
       hours: ''
       monthly: Every month,
@@ -123,6 +124,7 @@
 
   fr:
     frequency:
+      annual: Tous les ans,
       daily: Tous les jours,
       hours: ''
       monthly: Tous les mois,
