@@ -1,7 +1,7 @@
 <template>
   <v-card
-    class="h-100"
     :to="`/processings/${processing._id}`"
+    class="h-100"
   >
     <v-card-item class="text-primary">
       <!-- Processing title -->
@@ -16,7 +16,7 @@
 
       <!-- Owner -->
       <template #append>
-        <owner-avatar
+        <df-owner-avatar
           v-if="showOwner"
           :owner="processing.owner"
         />
@@ -31,10 +31,10 @@
         <!-- Plugin name -->
         <v-list-item v-if="pluginLoading">
           <v-progress-circular
-            indeterminate
             color="primary"
             size="small"
             width="3"
+            indeterminate
           />
         </v-list-item>
         <v-list-item
@@ -76,8 +76,8 @@
         >
           <template #prepend>
             <v-icon
-              color="primary"
               :icon="mdiDatabase"
+              color="primary"
             />
           </template>
           {{ processing.config.dataset.title || processing.config.dataset.id }}
@@ -91,9 +91,9 @@
           >
             <template #prepend>
               <v-progress-circular
-                indeterminate
                 color="primary"
                 size="small"
+                indeterminate
               />
             </template>
             {{ t('runStarted') }} {{ dayjs(processing.lastRun.startedAt).fromNow() }}
@@ -102,8 +102,8 @@
           <v-list-item v-if="processing.lastRun.status === 'finished'">
             <template #prepend>
               <v-icon
-                color="success"
                 :icon="mdiCheckCircle"
+                color="success"
               />
             </template>
             {{ t('lastRunFinished') }} {{ dayjs(processing.lastRun.finishedAt).fromNow() }}
@@ -113,8 +113,8 @@
           <v-list-item v-if="processing.lastRun.status === 'error'">
             <template #prepend>
               <v-icon
-                color="error"
                 :icon="mdiAlert"
+                color="error"
               />
             </template>
             {{ t('lastRunError') }} {{ dayjs(processing.lastRun.finishedAt).fromNow() }}
@@ -124,8 +124,8 @@
           <v-list-item v-if="processing.lastRun.status === 'kill' || processing.lastRun.status === 'killed'">
             <template #prepend>
               <v-icon
-                color="accent"
                 :icon="mdiStop"
+                color="accent"
               />
             </template>
             <span>{{ t('lastRunKilled') }} {{ dayjs(processing.lastRun.finishedAt).fromNow() }}</span>
@@ -134,8 +134,8 @@
         <v-list-item v-else>
           <template #prepend>
             <v-icon
-              color="primary"
               :icon="mdiInformation"
+              color="primary"
             />
           </template>
           <span>{{ t('noRuns') }}</span>
@@ -146,8 +146,8 @@
           <v-list-item v-if="processing.nextRun.status === 'scheduled'">
             <template #prepend>
               <v-icon
-                color="primary"
                 :icon="mdiClock"
+                color="primary"
               />
             </template>
             <span>{{ t('nextRunScheduled') }} {{ dayjs(processing.nextRun.scheduledAt).fromNow() }}</span>
@@ -156,8 +156,8 @@
           <v-list-item v-if="processing.nextRun.status === 'triggered'">
             <template #prepend>
               <v-icon
-                color="primary"
                 :icon="mdiPlayCircle"
+                color="primary"
               />
             </template>
             <span>
@@ -185,45 +185,6 @@
     </v-card-text>
   </v-card>
 </template>
-
-<script setup lang="ts">
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
-const { t, locale } = useI18n()
-const { dayjs } = useLocaleDayjs()
-
-const props = defineProps({
-  pluginName: {
-    type: String,
-    default: null
-  },
-  processing: {
-    type: Object,
-    default: null
-  },
-  showOwner: Boolean
-})
-
-const session = useSession()
-
-// The plugin of a processing of the active account comes from the registry list, read once for the whole page; a
-// processing shared from another account asks the processings API, which reads the registry as its owner.
-const fromList = pluginFromList(props.processing.owner, session.state.account, !!session.state.user?.adminMode)
-const registryPlugins = fromList ? useRegistryPlugins() : null
-const pluginFetch = fromList ? null : usePluginFetch(props.processing._id)
-
-const plugin = computed(() => registryPlugins
-  ? registryPlugins.byId.value?.[props.processing.plugin]
-  : pluginFetch?.data.value)
-const pluginLoading = computed(() => registryPlugins
-  ? !registryPlugins.byId.value && !registryPlugins.error.value
-  : !!pluginFetch?.loading.value)
-// absent from a complete list of the owner's plugins: deleted, or its access revoked (a list that failed to load
-// says nothing, the plugin id is shown as is)
-const pluginUnavailable = computed(() => registryPlugins
-  ? !!registryPlugins.byId.value && !plugin.value
-  : !!pluginFetch?.error.value?.statusCode)
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -261,3 +222,41 @@ const pluginUnavailable = computed(() => registryPlugins
     inactive: Inactif
 
 </i18n>
+
+<script setup lang="ts">
+const { t, locale } = useI18n()
+const { dayjs } = useLocaleDayjs()
+
+const props = defineProps({
+  pluginName: {
+    type: String,
+    default: null
+  },
+  processing: {
+    type: Object,
+    default: null
+  },
+  showOwner: Boolean
+})
+
+const session = useSession()
+
+// The plugin of a processing of the active account comes from the registry list, read once for the whole page; a
+// processing shared from another account asks the processings API, which reads the registry as its owner.
+const fromList = pluginFromList(props.processing.owner, session.state.account, !!session.state.user?.adminMode)
+const registryPlugins = fromList ? useRegistryPlugins() : null
+const pluginFetch = fromList ? null : usePluginFetch(props.processing._id)
+
+const plugin = computed(() => registryPlugins
+  ? registryPlugins.byId.value?.[props.processing.plugin]
+  : pluginFetch?.data.value)
+const pluginLoading = computed(() => registryPlugins
+  ? !registryPlugins.byId.value && !registryPlugins.error.value
+  : !!pluginFetch?.loading.value)
+// absent from a complete list of the owner's plugins: deleted, or its access revoked (a list that failed to load
+// says nothing, the plugin id is shown as is)
+const pluginUnavailable = computed(() => registryPlugins
+  ? !!registryPlugins.byId.value && !plugin.value
+  : !!pluginFetch?.error.value?.statusCode)
+
+</script>

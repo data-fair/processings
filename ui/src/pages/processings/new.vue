@@ -1,8 +1,8 @@
 <template>
   <v-container
-    data-iframe-height
     style="min-height:500px"
     class="pa-0"
+    data-iframe-height
     fluid
   >
     <v-stepper
@@ -13,17 +13,17 @@
       <v-stepper-header>
         <v-stepper-item
           :title="t('selectPluginType')"
-          value="1"
           :color="step === '1' ? 'primary' : ''"
           :complete="!!newProcessing.plugin"
+          value="1"
           editable
         />
         <v-divider />
         <v-stepper-item
           :title="t('information')"
-          value="2"
           :color="step === '2' ? 'primary' : ''"
           :editable="!!newProcessing.plugin"
+          value="2"
         />
       </v-stepper-header>
 
@@ -35,9 +35,8 @@
             :prepend-inner-icon="mdiMagnify"
             density="compact"
             variant="outlined"
-            clearable
             class="my-4"
-            hide-details
+            clearable
           />
           <div
             v-for="group in orderedGroups"
@@ -57,8 +56,8 @@
                   cols="12"
                 >
                   <v-card
-                    class="h-100"
                     :color="isPicked(artefact) ? 'primary' : ''"
+                    class="h-100"
                     @click="pickPlugin(artefact)"
                   >
                     <template #title>
@@ -74,8 +73,8 @@
                       #prepend
                     >
                       <v-avatar
-                        size="32"
                         :image="`/registry/api/v1/thumbnails/${artefact.thumbnail.id}/data`"
+                        size="32"
                       />
                     </template>
                     <v-card-text>{{ artefactDisplayDescription(artefact) }}</v-card-text>
@@ -97,9 +96,8 @@
           <v-text-field
             v-model="newProcessing.title"
             :label="t('title')"
-            hide-details
           />
-          <owner-pick
+          <df-owner-pick
             v-model="newProcessing.owner"
             v-model:ready="ownersReady"
           />
@@ -113,10 +111,10 @@
       >
         <template #next>
           <v-btn
-            color="primary"
-            variant="flat"
             :disabled="!ownersReady || !newProcessing.title || !newProcessing.plugin"
             :loading="createProcessing.loading.value"
+            color="primary"
+            variant="flat"
             @click="createProcessing.execute()"
           >
             {{ t('create') }}
@@ -127,9 +125,44 @@
   </v-container>
 </template>
 
-<script setup lang="ts">
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
+<i18n lang="yaml">
+  en:
+    authRequired: Authentication required
+    selectPluginType: Plugin selection
+    information: Information
+    title: Title
+    previous: Previous
+    create: Create
+    noPermission: You do not have permission to create a processing
+    searchPlugin: Search for a plugin
+    noPlugins: No plugins are available for your account.
+    noMatch: No plugin matches your search.
+    createSuccess: Processing created!
+    createError: Error while creating processing
+    processings: Processings
+    createProcessing: Create a processing
+    otherGroup: Other
 
+  fr:
+    authRequired: Authentification nécessaire
+    selectPluginType: Sélection du plugin
+    information: Informations
+    title: Titre
+    previous: Précédent
+    create: Créer
+    noPermission: Vous n'avez pas les droits pour créer un traitement
+    searchPlugin: Rechercher un plugin
+    noPlugins: Aucun plugin n'est disponible pour votre compte.
+    noMatch: Aucun plugin ne correspond à votre recherche.
+    createSuccess: Traitement créé !
+    createError: Erreur lors de la création du traitement
+    processings: Traitements
+    createProcessing: Créer un traitement
+    otherGroup: Autres
+
+</i18n>
+
+<script setup lang="ts">
 // Subset of registry's Artefact shape that the picker actually uses. Kept
 // inline to avoid importing the registry types into processings. The
 // artefact `_id` is the registry artefact id, stored directly as
@@ -272,43 +305,6 @@ onMounted(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    authRequired: Authentication required
-    selectPluginType: Plugin selection
-    information: Information
-    title: Title
-    previous: Previous
-    create: Create
-    noPermission: You do not have permission to create a processing
-    searchPlugin: Search for a plugin
-    noPlugins: No plugins are available for your account.
-    noMatch: No plugin matches your search.
-    createSuccess: Processing created!
-    createError: Error while creating processing
-    processings: Processings
-    createProcessing: Create a processing
-    otherGroup: Other
-
-  fr:
-    authRequired: Authentification nécessaire
-    selectPluginType: Sélection du plugin
-    information: Informations
-    title: Titre
-    previous: Précédent
-    create: Créer
-    noPermission: Vous n'avez pas les droits pour créer un traitement
-    searchPlugin: Rechercher un plugin
-    noPlugins: Aucun plugin n'est disponible pour votre compte.
-    noMatch: Aucun plugin ne correspond à votre recherche.
-    createSuccess: Traitement créé !
-    createError: Erreur lors de la création du traitement
-    processings: Traitements
-    createProcessing: Créer un traitement
-    otherGroup: Autres
-
-</i18n>
 
 <style scoped>
 </style>

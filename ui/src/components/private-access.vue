@@ -3,7 +3,6 @@
     <v-checkbox
       v-model="localPatch.public"
       :label="t('public')"
-      hide-details
       class="mr-4"
       color="primary"
       density="compact"
@@ -22,7 +21,6 @@
       density="compact"
       max-width="500"
       return-object
-      hide-details
       hide-no-data
       multiple
       clearable

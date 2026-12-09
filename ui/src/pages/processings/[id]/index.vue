@@ -5,10 +5,10 @@
   >
     <v-alert
       v-if="pluginBroken"
+      :title="t('pluginUnavailableTitle')"
       type="error"
       variant="tonal"
       class="mb-4"
-      :title="t('pluginUnavailableTitle')"
     >
       {{ t('pluginUnavailableBody') }}
       <br>
@@ -16,10 +16,10 @@
     </v-alert>
     <v-alert
       v-else-if="plugin?.deprecated"
+      :title="t('pluginDeprecatedTitle')"
       type="warning"
       variant="tonal"
       class="mb-4"
-      :title="t('pluginDeprecatedTitle')"
     >
       {{ t('pluginDeprecatedBody') }}
     </v-alert>
@@ -28,9 +28,6 @@
     </h2>
     <v-defaults-provider
       :defaults="{
-        global: {
-          hideDetails: 'auto'
-        },
         VAutocomplete: {
           persistentPlaceholder: true,
           placeholder: t('search')
@@ -85,7 +82,7 @@
       class="mt-4"
     />
 
-    <navigation-right v-if="processing">
+    <df-navigation-right v-if="processing">
       <processing-actions
         :processing="processing"
         :processing-schema="processingSchema"
@@ -100,9 +97,52 @@
         @cancel="resetEdit"
         @triggered="runs && runs.refresh()"
       />
-    </navigation-right>
+    </df-navigation-right>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    frequency:
+      annual: Every year,
+      daily: Every day,
+      hours: ''
+      monthly: Every month,
+      weekly: Every week,
+    processings: Processings
+    processingTitle: 'Processing {title}'
+    search: 'Search...'
+    timezone: 'Timezone:'
+    updateError: Error while updating the processing
+    updateSuccess: Processing saved!
+    pluginTitle: 'Plugin {title}'
+    pluginUnavailableTitle: Plugin unavailable
+    pluginUnavailableBody: This processing's plugin has been removed or its access revoked. You can no longer edit or run this processing, but you can still view its run history and delete it.
+    pluginDeprecatedTitle: Deprecated plugin
+    pluginDeprecatedBody: This processing still runs and can still be edited, but no new processing can be created from its plugin. Plan to move to another plugin.
+    configSchemaFetchError: Failed to load the plugin's configuration schema
+
+  fr:
+    frequency:
+      annual: Tous les ans,
+      daily: Tous les jours,
+      hours: ''
+      monthly: Tous les mois,
+      weekly: Toutes les semaines,
+    processings: Traitements
+    processingTitle: 'Traitement {title}'
+    search: 'Rechercher...'
+    timezone: 'Fuseau horaire :'
+    updateError: Erreur lors de la mise à jour du traitement
+    updateSuccess: Traitement enregistré !
+    pluginTitle: 'Plugin {title}'
+    pluginUnavailableTitle: Plugin indisponible
+    pluginUnavailableBody: Le plugin de ce traitement a été supprimé ou son accès retiré. Vous ne pouvez plus modifier ni exécuter ce traitement, mais vous pouvez consulter son historique et le supprimer.
+    pluginDeprecatedTitle: Plugin déprécié
+    pluginDeprecatedBody: Ce traitement fonctionne toujours et reste modifiable, mais son plugin ne permet plus de créer de nouveau traitement. Prévoyez de passer à un autre plugin.
+    configSchemaFetchError: Échec du chargement du schéma de configuration du plugin
+
+</i18n>
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
@@ -119,7 +159,6 @@ import timeZones from 'timezones.json'
 import Vjsf, { type Options as VjsfOptions } from '@koumoul/vjsf'
 import { v2compat } from '@koumoul/vjsf/compat/v2'
 import { toCRON } from '@data-fair/processings-shared/runs.ts'
-import NavigationRight from '@data-fair/lib-vuetify/navigation-right.vue'
 import clone from '@data-fair/lib-utils/clone.js'
 import equal from 'fast-deep-equal'
 
@@ -365,49 +404,6 @@ const timezoneLabel = (timeZone?: string) => {
 }
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    frequency:
-      annual: Every year,
-      daily: Every day,
-      hours: ''
-      monthly: Every month,
-      weekly: Every week,
-    processings: Processings
-    processingTitle: 'Processing {title}'
-    search: 'Search...'
-    timezone: 'Timezone:'
-    updateError: Error while updating the processing
-    updateSuccess: Processing saved!
-    pluginTitle: 'Plugin {title}'
-    pluginUnavailableTitle: Plugin unavailable
-    pluginUnavailableBody: This processing's plugin has been removed or its access revoked. You can no longer edit or run this processing, but you can still view its run history and delete it.
-    pluginDeprecatedTitle: Deprecated plugin
-    pluginDeprecatedBody: This processing still runs and can still be edited, but no new processing can be created from its plugin. Plan to move to another plugin.
-    configSchemaFetchError: Failed to load the plugin's configuration schema
-
-  fr:
-    frequency:
-      annual: Tous les ans,
-      daily: Tous les jours,
-      hours: ''
-      monthly: Tous les mois,
-      weekly: Toutes les semaines,
-    processings: Traitements
-    processingTitle: 'Traitement {title}'
-    search: 'Rechercher...'
-    timezone: 'Fuseau horaire :'
-    updateError: Erreur lors de la mise à jour du traitement
-    updateSuccess: Traitement enregistré !
-    pluginTitle: 'Plugin {title}'
-    pluginUnavailableTitle: Plugin indisponible
-    pluginUnavailableBody: Le plugin de ce traitement a été supprimé ou son accès retiré. Vous ne pouvez plus modifier ni exécuter ce traitement, mais vous pouvez consulter son historique et le supprimer.
-    pluginDeprecatedTitle: Plugin déprécié
-    pluginDeprecatedBody: Ce traitement fonctionne toujours et reste modifiable, mais son plugin ne permet plus de créer de nouveau traitement. Prévoyez de passer à un autre plugin.
-    configSchemaFetchError: Échec du chargement du schéma de configuration du plugin
-
-</i18n>
 
 <style scoped>
 </style>
