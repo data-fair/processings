@@ -163,6 +163,7 @@
 </i18n>
 
 <script setup lang="ts">
+import { getAccountRole } from '@data-fair/lib-vue/session'
 // Subset of registry's Artefact shape that the picker actually uses. Kept
 // inline to avoid importing the registry types into processings. The
 // artefact `_id` is the registry artefact id, stored directly as
@@ -202,21 +203,7 @@ const owner = computed(() => {
     return session.state.account
   }
 })
-const ownerRole = computed(() => {
-  const user = session.state.user
-  if (owner.value.type === 'user') {
-    if (owner.value.id === user.id) return 'admin'
-    else return 'anonymous'
-  }
-  const userOrg = user.organizations.find(o => {
-    if (o.id !== owner.value.id) return false
-    if (!o.department) return true
-    if (o.department === owner.value.department) return true
-    return false
-  })
-  return userOrg ? userOrg.role : 'anonymous'
-})
-const canAdmin = computed(() => ownerRole.value === 'admin' || !!session.state.user?.adminMode)
+const canAdmin = computed(() => getAccountRole(session.state, owner.value, { allAccounts: true }) === 'admin')
 if (!canAdmin.value) throw new Error(t('noPermission'))
 
 // The registry's processing plugins the session's account can see, every page of them (use-registry-plugins.ts).
