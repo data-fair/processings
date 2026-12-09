@@ -154,6 +154,8 @@ export const publishFixturePlugin = async (opts: PublishOptions): Promise<Publis
 
   const form = new FormData()
   form.append('architecture', arch)
+  // without it the artefact is filed as "other" and the creation page does not offer it
+  form.append('category', 'processing')
   form.append('file', tgz, { filename: 'package.tgz', contentType: 'application/gzip' })
   await axiosRegistryInternal.post(
     `/api/v1/artefacts/npm/${encodeURIComponent(pluginId)}`,

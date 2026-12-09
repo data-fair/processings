@@ -104,7 +104,9 @@ test.describe('processing edit page — explicit save', () => {
     const saved = (await superadmin.get(`/api/v1/processings/${id}`)).data
     expect(saved.title).toBe('Renamed processing')
     expect(saved.config.message).toBe('Patched by the run')
-    expect(patchBodies.map(body => Object.keys(body))).toEqual([['title']])
+    expect(patchBodies).toHaveLength(1)
+    expect(patchBodies[0]).toMatchObject({ title: 'Renamed processing' })
+    expect(patchBodies[0]).not.toHaveProperty('config')
   })
 
   test('leave guard blocks navigation while there are unsaved changes', async ({ page, goToWithAuth }) => {

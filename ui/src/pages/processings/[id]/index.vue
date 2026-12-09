@@ -322,7 +322,9 @@ const save = useAsyncAction(
     if (!valid.value) return
 
     const edit: Record<string, any> = editProcessing.value!
-    const changedKeys = Object.keys(edit).filter(key => !equal(edit[key], savedEdit.value?.[key as keyof Processing]))
+    // a part missing from the stored processing is sent too: vjsf fills it with defaults (a config never saved)
+    const stored: Record<string, any> = processing.value ?? {}
+    const changedKeys = Object.keys(edit).filter(key => stored[key] === undefined || !equal(edit[key], savedEdit.value?.[key as keyof Processing]))
     await $fetch(`/processings/${processingId}`, {
       method: 'PATCH',
       body: Object.fromEntries(changedKeys.map(key => [key, edit[key]]))
