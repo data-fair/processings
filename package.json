@@ -72,5 +72,10 @@
     "pino-pretty": "^13.2.0",
     "tough-cookie": "^5.0.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.11"
+    }
   }
 }
