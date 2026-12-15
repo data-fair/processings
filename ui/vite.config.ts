@@ -32,6 +32,7 @@ export default defineConfig(({ command, isPreview }) => ({
       'cronstrue/locales/fr',
       'dayjs',
       'timezones.json',
+      // imported by @data-fair/lib-validation, through the generated #api/types
       'ajv-i18n/localize/en/index.js',
       'ajv-i18n/localize/fr/index.js',
       ...commonjsDeps

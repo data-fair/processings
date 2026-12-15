@@ -1262,7 +1262,7 @@
           },
           "suggestionIndex": {
             "type": "number",
-            "description": "Index from the last getFieldSuggestions call on this same path. Exclusive with \"value\"."
+            "description": "Index from the last getFieldSuggestions call on this same path. On a field holding several values, the picked one is added to its list. Exclusive with \"value\"."
           },
           "suggestionTitle": {
             "type": "string",
@@ -1414,7 +1414,7 @@
           },
           "path": {
             "type": "string",
-            "description": "Node path as returned by describeState (e.g. \"/address/city\"). Must be an array field."
+            "description": "Node path as returned by describeState (e.g. \"/address/city\"). Must be an array field: a list, or a field holding several values."
           },
           "action": {
             "type": "string",
