@@ -25,7 +25,7 @@
     "@data-fair/lib-utils": "^1.15.0",
     "@data-fair/lib-validation": "^1.0.2",
     "@data-fair/processings-shared": "*",
-    "@json-layout/core": "^2.13.3",
+    "@json-layout/core": "^2.15.1",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "config": "^5.0.1",

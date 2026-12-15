@@ -21,7 +21,7 @@
     "@data-fair/lib-vuetify": "^2.6.2",
     "@data-fair/processings-shared": "*",
     "@intlify/unplugin-vue-i18n": "^11.0.7",
-    "@koumoul/vjsf": "^4.2.0",
+    "@koumoul/vjsf": "^4.8.1",
     "@mdi/js": "^7.4.47",
     "@vitejs/plugin-vue": "^6.0.0",
     "@vueuse/core": "^14.4.0",
