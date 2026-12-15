@@ -22,6 +22,13 @@
   />
 </template>
 
+<i18n lang="yaml">
+  en:
+    formerUser: Former user
+  fr:
+    formerUser: Ancien utilisateur
+</i18n>
+
 <script setup lang="ts">
 import type { Processing } from '#api/types'
 
@@ -48,13 +55,6 @@ const avatarUrl = computed(() => {
 })
 
 </script>
-
-<i18n lang="yaml">
-  en:
-    formerUser: Former user
-  fr:
-    formerUser: Ancien utilisateur
-</i18n>
 
 <style scoped>
 </style>

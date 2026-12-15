@@ -10,8 +10,8 @@
     <div class="d-flex align-start ga-3 px-2 pt-2">
       <slot name="prepend" />
       <div
-        class="df-card-title text-primary font-weight-bold flex-grow-1"
         :title="title"
+        class="df-card-title text-primary font-weight-bold flex-grow-1"
       >
         {{ title }}
       </div>
@@ -22,7 +22,7 @@
         class="d-inline-flex flex-shrink-0"
         style="margin: -3px -3px 0 0"
       >
-        <owner-avatar
+        <df-owner-avatar
           :owner="owner"
           :omit-owner-name="omitOwnerName"
         />
@@ -46,22 +46,22 @@
       >
         <slot name="chips" />
       </div>
-      <v-divider />
-      <!-- a v-spacer in the footer pushes what follows it to the right -->
-      <!-- pa-1 here + px-1 on the footer text buttons: content at the 8px of the card, hover overlay off the edge -->
-      <v-card-actions
-        class="pa-1 ga-0 text-body-small"
-        style="min-height: auto"
-      >
-        <slot name="footer" />
-      </v-card-actions>
+      <template v-if="$slots.footer">
+        <v-divider />
+        <!-- a v-spacer in the footer pushes what follows it to the right -->
+        <!-- pa-1 here + px-1 on the footer text buttons: content at the 8px of the card, hover overlay off the edge -->
+        <v-card-actions
+          class="pa-1 ga-0 text-body-small"
+          style="min-height: auto"
+        >
+          <slot name="footer" />
+        </v-card-actions>
+      </template>
     </div>
   </v-card>
 </template>
 
 <script setup lang="ts">
-import ownerAvatar from '@data-fair/lib-vuetify/owner-avatar.vue'
-
 defineProps<{
   title: string
   to?: string
@@ -87,7 +87,7 @@ defineProps<{
 /* the card, or the link wrapping it (portals custom-router-link) */
 .df-card-grid > .v-col > .df-card, .df-card-grid > .v-col > :has(> .df-card) { display: grid; grid-template-rows: subgrid; }
 .df-card-grid > .v-col > * > .df-card { grid-row: span 2; grid-template-rows: subgrid; }
-.df-card:hover { border-color: rgb(var(--v-theme-primary)) !important; }
+.df-card:hover, .df-card:focus-visible { border-color: rgb(var(--v-theme-primary)) !important; }
 /* a shrinking footer button (card-hover-info) truncates its text: its content grid cell must be allowed to shrink */
 .df-card-shrink > .v-btn__content { min-width: 0; }
 /* between title-medium (16px) and title-large (22px) */

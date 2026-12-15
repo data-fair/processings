@@ -10,6 +10,127 @@ export default {
   },
   oneOf: [
     {
+      title: 'Annual',
+      'x-i18n-title': {
+        fr: 'Annuel'
+      },
+      // invalid for the empty data of a new rule, so that the auto-selected option stays the monthly one
+      required: ['type'],
+      properties: {
+        type: { const: 'annual' },
+        month: {
+          title: 'Month',
+          'x-i18n-title': {
+            fr: 'Mois fixe dans l\'année'
+          },
+          type: 'string',
+          oneOf: [
+            {
+              const: '1',
+              title: 'January',
+              'x-i18n-title': {
+                fr: 'Janvier'
+              }
+            },
+            {
+              const: '2',
+              title: 'February',
+              'x-i18n-title': {
+                fr: 'Février'
+              }
+            },
+            {
+              const: '3',
+              title: 'March',
+              'x-i18n-title': {
+                fr: 'Mars'
+              }
+            },
+            {
+              const: '4',
+              title: 'April',
+              'x-i18n-title': {
+                fr: 'Avril'
+              }
+            },
+            {
+              const: '5',
+              title: 'May',
+              'x-i18n-title': {
+                fr: 'Mai'
+              }
+            },
+            {
+              const: '6',
+              title: 'June',
+              'x-i18n-title': {
+                fr: 'Juin'
+              }
+            },
+            {
+              const: '7',
+              title: 'July',
+              'x-i18n-title': {
+                fr: 'Juillet'
+              }
+            },
+            {
+              const: '8',
+              title: 'August',
+              'x-i18n-title': {
+                fr: 'Août'
+              }
+            },
+            {
+              const: '9',
+              title: 'September',
+              'x-i18n-title': {
+                fr: 'Septembre'
+              }
+            },
+            {
+              const: '10',
+              title: 'October',
+              'x-i18n-title': {
+                fr: 'Octobre'
+              }
+            },
+            {
+              const: '11',
+              title: 'November',
+              'x-i18n-title': {
+                fr: 'Novembre'
+              }
+            },
+            {
+              const: '12',
+              title: 'December',
+              'x-i18n-title': {
+                fr: 'Décembre'
+              }
+            }
+          ],
+          default: '1',
+          layout: { cols: { xs: 6 } }
+        },
+        dayOfWeek: { const: '*' },
+        dayOfMonth: {
+          title: 'Day of the Month',
+          'x-i18n-title': {
+            fr: 'Jour fixe dans le mois'
+          },
+          type: 'integer',
+          minimum: 1,
+          maximum: 28,
+          default: 1,
+          layout: { cols: { xs: 6 } }
+        },
+        hour: { $ref: '#/$defs/hour' },
+        minute: { $ref: '#/$defs/minute' },
+        timeZone: { $ref: '#/$defs/timeZone' }
+      }
+    },
+    {
       title: 'Monthly',
       'x-i18n-title': {
         fr: 'Mensuel'
@@ -161,7 +282,7 @@ export default {
         hourStep: {
           title: 'Interval in Hours',
           'x-i18n-title': {
-            fr: 'Interval en heures'
+            fr: 'Intervalle en heures'
           },
           type: 'integer',
           minimum: 1,

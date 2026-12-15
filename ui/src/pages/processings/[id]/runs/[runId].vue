@@ -11,9 +11,9 @@
     <v-row>
       <v-col>
         <run-list-item
-          class="mb-4"
           :run="run"
           :can-exec="canExec"
+          class="mb-4"
         />
         <run-logs-list
           v-if="steps.length === 1 && !steps[0].msg"
@@ -33,9 +33,9 @@
             <v-expansion-panel-title>
               <v-progress-circular
                 v-if="i === steps.length-1 && run.status === 'running'"
-                indeterminate
                 color="primary"
                 size="24"
+                indeterminate
               />
               <v-icon
                 v-else-if="step.children.length"
@@ -58,6 +58,21 @@
     </v-row>
   </v-container>
 </template>
+
+<i18n lang="yaml">
+  en:
+    runTitle: "Run of processing {title}"
+    unknownRun: Unknown run
+    processings: Processings
+    run: Run
+
+  fr:
+    runTitle: "Exécution du traitement {title}"
+    unknownRun: Exécution inconnue
+    processings: Traitements
+    run: Exécution
+
+</i18n>
 
 <script setup lang="ts">
 import type { Run } from '#api/types'
@@ -196,18 +211,3 @@ function onRunLog (runLog: Record<string, any>) {
   run.value.log.push(runLog.log)
 }
 </script>
-
-<i18n lang="yaml">
-  en:
-    runTitle: "Run of processing {title}"
-    unknownRun: Unknown run
-    processings: Processings
-    run: Run
-
-  fr:
-    runTitle: "Exécution du traitement {title}"
-    unknownRun: Exécution inconnue
-    processings: Traitements
-    run: Exécution
-
-</i18n>

@@ -1,40 +1,40 @@
 <template>
   <v-list-item
+    :to="link ? `/processings/${run.processing._id}/runs/${run._id}` : ''"
     class="py-4"
     prepend-gap="32"
-    :to="link ? `/processings/${run.processing._id}/runs/${run._id}` : ''"
   >
     <template #prepend>
       <v-progress-circular
         v-if="props.run.status === 'running'"
-        indeterminate
         color="primary"
         size="24"
+        indeterminate
       />
       <v-icon
         v-if="props.run.status === 'finished'"
-        color="success"
         :icon="mdiCheckCircle"
+        color="success"
       />
       <v-icon
         v-if="props.run.status === 'error'"
-        color="error"
         :icon="mdiAlert"
+        color="error"
       />
       <v-icon
         v-if="props.run.status === 'scheduled'"
-        color="primary"
         :icon="mdiClock"
+        color="primary"
       />
       <v-icon
         v-if="props.run.status === 'triggered'"
-        color="primary"
         :icon="mdiPlayCircle"
+        color="primary"
       />
       <v-icon
         v-if="props.run.status === 'kill' || props.run.status === 'killed'"
-        color="accent"
         :icon="mdiStop"
+        color="accent"
       />
     </template>
 
@@ -72,40 +72,15 @@
       #append
     >
       <v-btn
-        color="warning"
         :icon="mdiStop"
-        size="x-small"
         :title="t('kill')"
+        color="warning"
+        size="x-small"
         @click.prevent="kill()"
       />
     </template>
   </v-list-item>
 </template>
-
-<script setup lang="ts">
-const { t } = useI18n()
-const { dayjs } = useLocaleDayjs()
-
-const props = defineProps({
-  canExec: Boolean,
-  link: Boolean,
-  run: {
-    type: Object,
-    default: null
-  }
-})
-
-const fromNow = (date: string) => dayjs(date).fromNow()
-const formatDate = (date: string) => dayjs(date).format('L LT')
-const duration = (start: string, end: string) => dayjs(end).from(dayjs(start), true)
-
-const kill = async () => {
-  await $fetch(`/runs/${props.run._id}/_kill`, {
-    method: 'POST'
-  })
-}
-
-</script>
 
 <i18n lang="yaml">
   en:
@@ -133,6 +108,31 @@ const kill = async () => {
     kill: interrompre
 
 </i18n>
+
+<script setup lang="ts">
+const { t } = useI18n()
+const { dayjs } = useLocaleDayjs()
+
+const props = defineProps({
+  canExec: Boolean,
+  link: Boolean,
+  run: {
+    type: Object,
+    default: null
+  }
+})
+
+const fromNow = (date: string) => dayjs(date).fromNow()
+const formatDate = (date: string) => dayjs(date).format('L LT')
+const duration = (start: string, end: string) => dayjs(end).from(dayjs(start), true)
+
+const kill = async () => {
+  await $fetch(`/runs/${props.run._id}/_kill`, {
+    method: 'POST'
+  })
+}
+
+</script>
 
 <style scoped>
 </style>

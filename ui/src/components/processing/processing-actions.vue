@@ -3,12 +3,12 @@
   <template v-if="canAdmin && hasDiff">
     <v-list-item>
       <v-btn
-        width="100%"
-        color="accent"
-        variant="flat"
         :prepend-icon="mdiContentSave"
         :disabled="!valid"
         :loading="saving"
+        width="100%"
+        color="accent"
+        variant="flat"
         @click="emit('save')"
       >
         {{ t('save') }}
@@ -16,11 +16,11 @@
     </v-list-item>
     <v-list-item>
       <v-btn
+        :prepend-icon="mdiCancel"
+        :disabled="saving"
         width="100%"
         color="warning"
         variant="tonal"
-        :prepend-icon="mdiCancel"
-        :disabled="saving"
         @click="emit('cancel')"
       >
         {{ t('cancel') }}
@@ -42,8 +42,8 @@
     >
       <template #prepend>
         <v-icon
-          color="primary"
           :icon="mdiOpenInNew"
+          color="primary"
         />
       </template>
       {{ t('viewDataset', { title: d.title }) }}
@@ -73,8 +73,8 @@
       >
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiPlay"
+            color="primary"
           />
         </template>
         <span>{{ t('execute') }}</span>
@@ -91,9 +91,9 @@
         </p>
         <v-text-field
           v-model="triggerDelay"
+          :label="t('delayLabel')"
           class="py-4"
           type="number"
-          :label="t('delayLabel')"
         />
       </v-card-text>
       <v-card-actions>
@@ -105,9 +105,9 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
+          :loading="triggerExecution.loading.value"
           color="primary"
           variant="flat"
-          :loading="triggerExecution.loading.value"
           @click="triggerExecution.execute()"
         >
           {{ t('triggerManually') }}
@@ -130,8 +130,8 @@
       >
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiContentDuplicate"
+            color="primary"
           />
         </template>
         {{ t('duplicate') }}
@@ -146,9 +146,8 @@
         <v-text-field
           v-model="duplicateTitle"
           :label="t('newProcessingTitleLabel')"
-          class="mt-4"
           :placeholder="processing?.title + ' ' + t('copy')"
-          hide-details="auto"
+          class="mt-4"
         />
       </v-card-text>
       <v-card-actions>
@@ -160,9 +159,9 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
+          :loading="confirmDuplicate.loading.value"
           color="primary"
           variant="flat"
-          :loading="confirmDuplicate.loading.value"
           @click="confirmDuplicate.execute()"
         >
           {{ t('duplicate') }}
@@ -185,8 +184,8 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiDelete"
+            color="warning"
           />
         </template>
         {{ t('delete') }}
@@ -208,9 +207,9 @@
           {{ t('no') }}
         </v-btn>
         <v-btn
+          :loading="confirmRemove.loading.value"
           color="warning"
           variant="flat"
-          :loading="confirmRemove.loading.value"
           @click="confirmRemove.execute()"
         >
           {{ t('yes') }}
@@ -233,8 +232,8 @@
       >
         <template #prepend>
           <v-icon
-            color="warning"
             :icon="mdiAccount"
+            color="warning"
           />
         </template>
         {{ t('changeOwner') }}
@@ -245,20 +244,20 @@
     >
       <v-progress-linear
         v-if="confirmChangeOwner.loading.value"
-        indeterminate
         color="warning"
+        indeterminate
       />
       <v-card-text>
-        <owner-pick
+        <df-owner-pick
           v-model="newOwner"
           v-model:ready="ownersReady"
           message=" "
           other-accounts
         />
         <v-alert
-          type="warning"
           :title="t('sensitiveOperation')"
           :text="t('changeOwnerWarning')"
+          type="warning"
           variant="outlined"
         />
       </v-card-text>
@@ -271,10 +270,10 @@
           {{ t('cancel') }}
         </v-btn>
         <v-btn
-          color="warning"
-          variant="flat"
           :disabled="!ownersReady"
           :loading="confirmChangeOwner.loading.value"
+          color="warning"
+          variant="flat"
           @click="confirmChangeOwner.execute()"
         >
           {{ t('confirm') }}
@@ -292,8 +291,8 @@
   >
     <template #prepend>
       <v-icon
-        color="primary"
         :icon="mdiBookOpenVariant"
+        color="primary"
       />
     </template>
     {{ t('tutorial') }}
@@ -308,8 +307,8 @@
   >
     <template #prepend>
       <v-icon
-        color="primary"
         :icon="mdiCloud"
+        color="primary"
       />
     </template>
     {{ t('useApi') }}
@@ -329,8 +328,8 @@
       >
         <template #prepend>
           <v-icon
-            color="primary"
             :icon="mdiBell"
+            color="primary"
           />
         </template>
         {{ t('notifications') }}
@@ -346,9 +345,88 @@
   </v-menu>
 </template>
 
+<i18n lang="yaml">
+en:
+  execute: Execute
+  executionTitle: Processing execution
+  webhookDescription: "You can trigger an execution without being connected to the platform by sending an HTTP POST request to this secure URL:"
+  delayLabel: Apply a delay in seconds
+  cancel: Cancel
+  save: Save
+  triggerManually: Trigger manually
+  duplicate: Duplicate
+  duplicateTitle: Processing duplication
+  duplicateDescription: "You are about to create a copy of the processing \"{title}\"."
+  newProcessingTitleLabel: New processing title
+  copy: (copy)
+  delete: Delete
+  deleteTitle: Processing deletion
+  deleteDescription: "Do you really want to delete the processing \"{title}\" and all its history? Deletion is permanent and data cannot be recovered."
+  no: "No"
+  yes: "Yes"
+  changeOwner: Change owner
+  sensitiveOperation: Sensitive operation
+  changeOwnerWarning: Changing the owner of a processing can have consequences on the processing execution.
+  confirm: Confirm
+  navigation: Navigation
+  actions: Actions
+  viewDataset: "View {title}"
+  tutorial: Tutorial
+  useApi: Use the API
+  notifications: Notifications
+  notifFinishOk: "Processing {title} finished without errors"
+  notifFinishError: "Processing {title} failed"
+  notifLogError: "Processing {title} finished successfully but its log contains errors"
+  notifDisabled: "Processing {title} was disabled because it failed too many times in a row"
+  duplicateError: Error while duplicating the processing
+  duplicateSuccess: Processing duplicated!
+  deleteError: Error while deleting the processing
+  deleteSuccess: Processing deleted!
+  triggerError: Error while triggering the processing
+  triggerSuccess: Processing triggered!
+
+fr:
+  execute: Exécuter
+  executionTitle: Exécution du traitement
+  webhookDescription: "Vous pouvez déclencher une exécution sans être connecté à la plateforme en envoyant une requête HTTP POST à cette URL sécurisée :"
+  delayLabel: Appliquer un délai en secondes
+  cancel: Annuler
+  save: Enregistrer
+  triggerManually: Déclencher manuellement
+  duplicate: Dupliquer
+  duplicateTitle: Duplication du traitement
+  duplicateDescription: "Vous êtes sur le point de créer une copie du traitement \"{title}\"."
+  newProcessingTitleLabel: Titre du nouveau traitement
+  copy: (copie)
+  delete: Supprimer
+  deleteTitle: Suppression du traitement
+  deleteDescription: "Voulez-vous vraiment supprimer le traitement \"{title}\" et tout son historique ? La suppression est définitive et les données ne pourront pas être récupérées."
+  no: Non
+  yes: Oui
+  changeOwner: Changer le propriétaire
+  sensitiveOperation: Opération sensible
+  changeOwnerWarning: Changer le propriétaire d'un traitement peut avoir des conséquences sur l'execution du traitement.
+  confirm: Confirmer
+  navigation: Navigation
+  actions: Actions
+  viewDataset: "Voir {title}"
+  tutorial: Tutoriel
+  useApi: Utiliser l'API
+  notifications: Notifications
+  notifFinishOk: "Le traitement {title} s'est terminé sans erreurs"
+  notifFinishError: "Le traitement {title} a échoué"
+  notifLogError: "Le traitement {title} s'est terminé correctement mais son journal contient des erreurs"
+  notifDisabled: "Le traitement {title} a été désactivé car il a échoué trop de fois à la suite"
+  duplicateError: Erreur lors de la duplication du traitement
+  duplicateSuccess: Traitement dupliqué !
+  deleteError: Erreur lors de la suppression du traitement
+  deleteSuccess: Traitement supprimé !
+  triggerError: Erreur lors du déclenchement du traitement
+  triggerSuccess: Traitement déclenché !
+</i18n>
+
 <script setup lang="ts">
-import OwnerPick from '@data-fair/lib-vuetify/owner-pick.vue'
-import { Account } from '@data-fair/lib-vue/session'
+import type { Account } from '@data-fair/lib-vue/session'
 import '@data-fair/frame/lib/d-frame.js'
 
 const emit = defineEmits(['triggered', 'save', 'cancel'])
@@ -504,83 +582,3 @@ watch(showTriggerMenu, async (newValue) => {
   }
 })
 </script>
-
-<i18n lang="yaml">
-en:
-  execute: Execute
-  executionTitle: Processing execution
-  webhookDescription: "You can trigger an execution without being connected to the platform by sending an HTTP POST request to this secure URL:"
-  delayLabel: Apply a delay in seconds
-  cancel: Cancel
-  save: Save
-  triggerManually: Trigger manually
-  duplicate: Duplicate
-  duplicateTitle: Processing duplication
-  duplicateDescription: "You are about to create a copy of the processing \"{title}\"."
-  newProcessingTitleLabel: New processing title
-  copy: (copy)
-  delete: Delete
-  deleteTitle: Processing deletion
-  deleteDescription: "Do you really want to delete the processing \"{title}\" and all its history? Deletion is permanent and data cannot be recovered."
-  no: "No"
-  yes: "Yes"
-  changeOwner: Change owner
-  sensitiveOperation: Sensitive operation
-  changeOwnerWarning: Changing the owner of a processing can have consequences on the processing execution.
-  confirm: Confirm
-  navigation: Navigation
-  actions: Actions
-  viewDataset: "View {title}"
-  tutorial: Tutorial
-  useApi: Use the API
-  notifications: Notifications
-  notifFinishOk: "Processing {title} finished without errors"
-  notifFinishError: "Processing {title} failed"
-  notifLogError: "Processing {title} finished successfully but its log contains errors"
-  notifDisabled: "Processing {title} was disabled because it failed too many times in a row"
-  duplicateError: Error while duplicating the processing
-  duplicateSuccess: Processing duplicated!
-  deleteError: Error while deleting the processing
-  deleteSuccess: Processing deleted!
-  triggerError: Error while triggering the processing
-  triggerSuccess: Processing triggered!
-
-fr:
-  execute: Exécuter
-  executionTitle: Exécution du traitement
-  webhookDescription: "Vous pouvez déclencher une exécution sans être connecté à la plateforme en envoyant une requête HTTP POST à cette URL sécurisée :"
-  delayLabel: Appliquer un délai en secondes
-  cancel: Annuler
-  save: Enregistrer
-  triggerManually: Déclencher manuellement
-  duplicate: Dupliquer
-  duplicateTitle: Duplication du traitement
-  duplicateDescription: "Vous êtes sur le point de créer une copie du traitement \"{title}\"."
-  newProcessingTitleLabel: Titre du nouveau traitement
-  copy: (copie)
-  delete: Supprimer
-  deleteTitle: Suppression du traitement
-  deleteDescription: "Voulez-vous vraiment supprimer le traitement \"{title}\" et tout son historique ? La suppression est définitive et les données ne pourront pas être récupérées."
-  no: Non
-  yes: Oui
-  changeOwner: Changer le propriétaire
-  sensitiveOperation: Opération sensible
-  changeOwnerWarning: Changer le propriétaire d'un traitement peut avoir des conséquences sur l'execution du traitement.
-  confirm: Confirmer
-  navigation: Navigation
-  actions: Actions
-  viewDataset: "Voir {title}"
-  tutorial: Tutoriel
-  useApi: Utiliser l'API
-  notifications: Notifications
-  notifFinishOk: "Le traitement {title} s'est terminé sans erreurs"
-  notifFinishError: "Le traitement {title} a échoué"
-  notifLogError: "Le traitement {title} s'est terminé correctement mais son journal contient des erreurs"
-  notifDisabled: "Le traitement {title} a été désactivé car il a échoué trop de fois à la suite"
-  duplicateError: Erreur lors de la duplication du traitement
-  duplicateSuccess: Traitement dupliqué !
-  deleteError: Erreur lors de la suppression du traitement
-  deleteSuccess: Traitement supprimé !
-  triggerError: Erreur lors du déclenchement du traitement
-  triggerSuccess: Traitement déclenché !
-</i18n>

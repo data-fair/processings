@@ -23,6 +23,13 @@ test.describe('shared/runs toCRON', () => {
     expect(toCRON(s)).toBe('0 6 L * *')
   })
 
+  test('formats an annual schedule and finds its next date', () => {
+    const s = { type: 'annual', month: '3', dayOfMonth: 15, dayOfWeek: '*', hour: 6, minute: 0, timeZone: 'UTC' } as unknown as Scheduling
+    expect(toCRON(s)).toBe('0 6 15 3 *')
+    const next = nextScheduledDate([s])!
+    expect([next.getUTCMonth(), next.getUTCDate(), next.getUTCHours()]).toEqual([2, 15, 6])
+  })
+
   test('applies hour step', () => {
     const s = { type: 'hours', month: '*', dayOfMonth: '*', dayOfWeek: '*', hour: '*', hourStep: 3, minute: 15 } as unknown as Scheduling
     expect(toCRON(s)).toBe('15 */3 * * *')
