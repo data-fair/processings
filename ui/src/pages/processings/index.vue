@@ -23,6 +23,22 @@
         />
       </v-col>
     </v-row>
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="processingsFetch.error.value"
+      :error="processingsFetch.error.value"
+    >
+      <template #actions>
+        <v-btn
+          :prepend-icon="mdiRefresh"
+          color="primary"
+          variant="flat"
+          @click="processingsFetch.refresh()"
+        >
+          {{ t('retry') }}
+        </v-btn>
+      </template>
+    </df-layout-fetch-error>
     <!-- No processings created -->
     <span
       v-else-if="!processingsFetch.data.value?.results.length"
@@ -75,20 +91,25 @@
 <i18n lang="yaml">
   en:
     authRequired: Authentication required
+    processings: Processings
     processingDisplayed: No processings | {displayed}/{count} processing displayed | {displayed}/{count} processings displayed
     noProcessingsCreated: You haven't created any processings yet.
     noProcessingsDisplayed: No results match the search criteria.
+    retry: Retry
 
   fr:
     authRequired: Authentification nécessaire
+    processings: Traitements
     processingDisplayed: Aucun traitement | {displayed}/{count} traitement affiché | {displayed}/{count} traitements affichés
     noProcessingsCreated: Vous n'avez pas encore créé de traitement.
     noProcessingsDisplayed: Aucun résultat ne correspond aux critères de recherche.
+    retry: Réessayer
 
 </i18n>
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
+import { mdiRefresh } from '@mdi/js'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated(() => new Error(t('authRequired')))
@@ -151,7 +172,7 @@ const processingsFetch = useFetch<{
   results: Processing[],
   facets: { statuses: Record<string, number>, plugins: Record<string, number>, owners: { id: string, name: string, totalCount: number, type: string, departments: { department: string, departmentName: string, count: number }[] }[] },
   count: number
-}>(`${$apiPath}/processings`, { query: processingsParams })
+}>(`${$apiPath}/processings`, { query: processingsParams, notifError: false })
 
 const displayProcessings = computed(() => {
   const processings = (processingsFetch.data.value?.results ?? [])
@@ -162,7 +183,7 @@ const displayProcessings = computed(() => {
 watch(
   [() => processingsFetch.data.value?.count, () => displayProcessings.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('processingDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('processings') : t('processingDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )
