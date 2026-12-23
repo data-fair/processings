@@ -84,7 +84,14 @@
             </template>
           </div>
           <v-alert
-            v-if="!filteredArtefacts.length && !installedPluginsLoading"
+            v-if="registryPlugins.error.value"
+            :text="getErrorMsg(registryPlugins.error.value)"
+            class="mt-4"
+            color="error"
+            variant="outlined"
+          />
+          <v-alert
+            v-else-if="!filteredArtefacts.length && !installedPluginsLoading"
             type="info"
             variant="tonal"
             class="mt-4"
@@ -164,6 +171,8 @@
 
 <script setup lang="ts">
 import { getAccountRole } from '@data-fair/lib-vue/session'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
+
 // Subset of registry's Artefact shape that the picker actually uses. Kept
 // inline to avoid importing the registry types into processings. The
 // artefact `_id` is the registry artefact id, stored directly as

@@ -5,6 +5,13 @@
     :title="t('runs')"
   >
     <template v-if="runs">
+      <v-alert
+        v-if="runs.error.value"
+        :text="getErrorMsg(runs.error.value)"
+        class="ma-4"
+        color="error"
+        variant="outlined"
+      />
       <v-list class="py-0">
         <template
           v-for="run in displayRuns"
@@ -39,6 +46,7 @@
 
 <script setup lang="ts">
 import type { Run } from '#api/types'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 
 const { t } = useI18n()
 
@@ -67,7 +75,8 @@ const runs = useFetch<{
     sort: 'createdAt:-1',
     owner: `${props.processing.owner.type}:${props.processing.owner.id}${props.processing.owner.department ? ':' + props.processing.owner.department : ''}`
   })),
-  watch: false
+  watch: false,
+  notifError: false
 })
 
 const displayRuns = ref<Run[]>([])
