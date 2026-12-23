@@ -39,21 +39,18 @@
         </v-btn>
       </template>
     </df-layout-fetch-error>
-    <!-- No processings created -->
-    <span
-      v-else-if="!processingsFetch.data.value?.results.length"
-      class="d-flex justify-center text-headline-small mt-4"
-    >
-      {{ t('noProcessingsCreated') }}
-    </span>
-    <!-- No processings displayed (filters) -->
-    <span
+    <!-- No processings, or none matching the filters -->
+    <df-layout-empty-state
       v-else-if="!displayProcessings.length"
-      class="d-flex justify-center text-headline-small mt-4"
-    >
-      {{ t('noProcessingsDisplayed') }}
-    </span>
-    <!-- List of catalogs -->
+      :btn-text="t('createProcessing')"
+      :can-create="canAdmin"
+      :has-search="isFiltered"
+      :icon="mdiCogTransferOutline"
+      :no-data-text="t('noProcessingsCreated')"
+      :no-result-text="t('noProcessingsDisplayed')"
+      btn-to="/processings/new"
+    />
+    <!-- List of processings -->
     <template v-else>
       <v-row class="d-flex align-stretch">
         <v-col
@@ -91,6 +88,7 @@
 <i18n lang="yaml">
   en:
     authRequired: Authentication required
+    createProcessing: Create a processing
     processings: Processings
     processingDisplayed: No processings | {displayed}/{count} processing displayed | {displayed}/{count} processings displayed
     noProcessingsCreated: You haven't created any processings yet.
@@ -99,6 +97,7 @@
 
   fr:
     authRequired: Authentification nécessaire
+    createProcessing: Créer un traitement
     processings: Traitements
     processingDisplayed: Aucun traitement | {displayed}/{count} traitement affiché | {displayed}/{count} traitements affichés
     noProcessingsCreated: Vous n'avez pas encore créé de traitement.
@@ -109,7 +108,7 @@
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
-import { mdiRefresh } from '@mdi/js'
+import { mdiCogTransferOutline, mdiRefresh } from '@mdi/js'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated(() => new Error(t('authRequired')))
@@ -174,6 +173,7 @@ const processingsFetch = useFetch<{
   count: number
 }>(`${$apiPath}/processings`, { query: processingsParams, notifError: false })
 
+const isFiltered = computed(() => !!search.value || plugins.value.length > 0 || statuses.value.length > 0 || owners.value.length > 0)
 const displayProcessings = computed(() => {
   const processings = (processingsFetch.data.value?.results ?? [])
   if (!search.value) return processings
