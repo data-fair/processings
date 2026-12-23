@@ -27,18 +27,8 @@
     <df-layout-fetch-error
       v-else-if="processingsFetch.error.value"
       :error="processingsFetch.error.value"
-    >
-      <template #actions>
-        <v-btn
-          :prepend-icon="mdiRefresh"
-          color="primary"
-          variant="flat"
-          @click="processingsFetch.refresh()"
-        >
-          {{ t('retry') }}
-        </v-btn>
-      </template>
-    </df-layout-fetch-error>
+      :retry="processingsFetch.refresh"
+    />
     <!-- No processings, or none matching the filters -->
     <df-layout-empty-state
       v-else-if="!displayProcessings.length"
@@ -93,7 +83,6 @@
     processingDisplayed: No processings | {displayed}/{count} processing displayed | {displayed}/{count} processings displayed
     noProcessingsCreated: You haven't created any processings yet.
     noProcessingsDisplayed: No results match the search criteria.
-    retry: Retry
 
   fr:
     authRequired: Authentification nécessaire
@@ -102,13 +91,12 @@
     processingDisplayed: Aucun traitement | {displayed}/{count} traitement affiché | {displayed}/{count} traitements affichés
     noProcessingsCreated: Vous n'avez pas encore créé de traitement.
     noProcessingsDisplayed: Aucun résultat ne correspond aux critères de recherche.
-    retry: Réessayer
 
 </i18n>
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
-import { mdiCogTransferOutline, mdiRefresh } from '@mdi/js'
+import { mdiCogTransferOutline } from '@mdi/js'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated(() => new Error(t('authRequired')))
