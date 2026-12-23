@@ -23,21 +23,24 @@
         />
       </v-col>
     </v-row>
-    <!-- No processings created -->
-    <span
-      v-else-if="!processingsFetch.data.value?.results.length"
-      class="d-flex justify-center text-headline-small mt-4"
-    >
-      {{ t('noProcessingsCreated') }}
-    </span>
-    <!-- No processings displayed (filters) -->
-    <span
+    <!-- List fetch failed -->
+    <df-layout-fetch-error
+      v-else-if="processingsFetch.error.value"
+      :error="processingsFetch.error.value"
+      :retry="processingsFetch.refresh"
+    />
+    <!-- No processings, or none matching the filters -->
+    <df-layout-empty-state
       v-else-if="!displayProcessings.length"
-      class="d-flex justify-center text-headline-small mt-4"
-    >
-      {{ t('noProcessingsDisplayed') }}
-    </span>
-    <!-- List of catalogs -->
+      :btn-text="t('createProcessing')"
+      :can-create="canAdmin"
+      :has-search="isFiltered"
+      :icon="mdiCogTransferOutline"
+      :no-data-text="t('noProcessingsCreated')"
+      :no-result-text="t('noProcessingsDisplayed')"
+      btn-to="/processings/new"
+    />
+    <!-- List of processings -->
     <template v-else>
       <v-row class="d-flex align-stretch">
         <v-col
@@ -75,12 +78,16 @@
 <i18n lang="yaml">
   en:
     authRequired: Authentication required
+    createProcessing: Create a processing
+    processings: Processings
     processingDisplayed: No processings | {displayed}/{count} processing displayed | {displayed}/{count} processings displayed
     noProcessingsCreated: You haven't created any processings yet.
     noProcessingsDisplayed: No results match the search criteria.
 
   fr:
     authRequired: Authentification nécessaire
+    createProcessing: Créer un traitement
+    processings: Traitements
     processingDisplayed: Aucun traitement | {displayed}/{count} traitement affiché | {displayed}/{count} traitements affichés
     noProcessingsCreated: Vous n'avez pas encore créé de traitement.
     noProcessingsDisplayed: Aucun résultat ne correspond aux critères de recherche.
@@ -89,6 +96,7 @@
 
 <script setup lang="ts">
 import type { Processing } from '#api/types'
+import { mdiCogTransferOutline } from '@mdi/js'
 
 const { t } = useI18n()
 const session = useSessionAuthenticated(() => new Error(t('authRequired')))
@@ -151,8 +159,9 @@ const processingsFetch = useFetch<{
   results: Processing[],
   facets: { statuses: Record<string, number>, plugins: Record<string, number>, owners: { id: string, name: string, totalCount: number, type: string, departments: { department: string, departmentName: string, count: number }[] }[] },
   count: number
-}>(`${$apiPath}/processings`, { query: processingsParams })
+}>(`${$apiPath}/processings`, { query: processingsParams, notifError: false })
 
+const isFiltered = computed(() => !!search.value || plugins.value.length > 0 || statuses.value.length > 0 || owners.value.length > 0)
 const displayProcessings = computed(() => {
   const processings = (processingsFetch.data.value?.results ?? [])
   if (!search.value) return processings
@@ -162,7 +171,7 @@ const displayProcessings = computed(() => {
 watch(
   [() => processingsFetch.data.value?.count, () => displayProcessings.value.length],
   ([count, displayed]) => {
-    setBreadcrumbs([{ text: t('processingDisplayed', { count: count ?? 0, displayed }) }])
+    setBreadcrumbs([{ text: count === undefined ? t('processings') : t('processingDisplayed', { count, displayed }) }])
   },
   { immediate: true }
 )

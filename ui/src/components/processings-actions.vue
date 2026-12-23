@@ -100,7 +100,7 @@
 
 <i18n lang="yaml">
   en:
-    createNewProcessing: Create a new processing
+    createNewProcessing: Create a processing
     deleted: Deleted
     notifications: Notifications
     owner: Owner
@@ -121,7 +121,7 @@
     topicLogError: A processing completed but its log contains errors
 
   fr:
-    createNewProcessing: Créer un nouveau traitement
+    createNewProcessing: Créer un traitement
     deleted: Supprimé
     notifications: Notifications
     owner: Propriétaire
